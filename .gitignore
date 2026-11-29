@@ -1,0 +1,20 @@
+# FILE: .gitignore
+# WHAT: Tells Git which files to NEVER upload to GitHub.
+# WHY: Some files are secret (passwords) and some are huge and can be recreated.
+# HOW: One pattern per line. Lines starting with # are comments.
+
+# Installed libraries: very large, anyone can recreate them with `npm install`
+node_modules/
+
+# SECRETS: your database password and login keys live here. NEVER upload.
+.env
+.env.local
+
+# Build output (created later by the frontend)
+dist/
+
+# Noise from your computer / editor
+*.log
+.DS_Store
+.vscode/
+.idea/
