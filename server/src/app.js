@@ -13,7 +13,7 @@
  *          helmet  -> adds security headers
  *          cors    -> allows our React app's address to call us, with cookies
  *          json    -> turns the request body into a JavaScript object (max 100kb)
- *          cookies -> lets us read cookies (the login session, Stage 3)
+ *          cookies -> lets us read cookies (the login session)
  *          routes  -> the actual API endpoints
  *          notFound / errorHandler -> must be LAST
  *
@@ -24,6 +24,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import authRoutes from './routes/auth.js'; // NEW in Stage 3
 import { errorHandler, notFound } from './middleware/error.js';
 
 export function createApp() {
@@ -38,8 +39,8 @@ export function createApp() {
   // A simple "is the server alive?" endpoint. Hosting platforms use this too.
   app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'settlr-api' }));
 
-  // ---- Later stages add route files right here, for example:
-  // Stage 3:  app.use('/api/auth', authRoutes);
+  // ---- Route files plug in here ----
+  app.use('/api/auth', authRoutes); // NEW in Stage 3: everything in routes/auth.js starts with /api/auth
   // Stage 6:  app.use('/api/personal-expenses', personalRoutes);
 
   app.use(notFound); // no route matched: 404
