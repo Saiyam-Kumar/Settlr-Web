@@ -18,7 +18,7 @@
  *
  * CONNECTS TO: registered in app.js. Uses AppError from lib/errors.js.
  */
-import { AppError } from '../lib/error.js';
+import { AppError } from '../lib/errors.js';
 import { isProd } from '../config/env.js';
 
 // Runs when no route matched the URL
