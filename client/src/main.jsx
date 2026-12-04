@@ -1,18 +1,16 @@
 /**
- * FILE: client/src/main.jsx
+ * FILE: client/src/main.jsx   (UPDATED: adds the router and the login provider)
  *
- * WHAT:  The STARTING POINT of the React app (index.html loads this file).
+ * WHAT:  The starting point. It draws <App /> inside <div id="root"> and wraps it in two
+ *        "providers", the order matters:
  *
- * WHAT IT DOES, step by step:
- *   1. Imports the Poppins font files (weights 400, 500, 600, 700) and our styles.css.
- *      Vite bundles them into the page automatically.
- *   2. Finds <div id="root"> in index.html.
- *   3. Draws our <App /> component inside it.
- *   <React.StrictMode> adds extra warnings during development to help catch mistakes.
- *   It does nothing in the finished app.
+ *          <BrowserRouter>    makes URLs work (/login, /trips ...) without page reloads
+ *            <AuthProvider>   makes "who is signed in" available to every component
+ *              <App />
  *
- * CONNECTS TO: index.html (the root div) and App.jsx (the first component).
- *              In Stage 5 we wrap <App /> with the router and the login provider here.
+ *        AuthProvider sits INSIDE the router because it (and the pages) use router hooks.
+ *
+ * CONNECTS TO: index.html (root div), App.jsx, auth/AuthContext.jsx.
  */
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
@@ -22,10 +20,16 @@ import './styles.css';
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
+import { AuthProvider } from './auth/AuthContext.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
   </React.StrictMode>,
 );
