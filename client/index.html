@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  FILE: client/index.html
+
+  WHAT:  The ONE html page of the whole app. React draws everything inside <div id="root">.
+         (This is why React apps are called "single-page apps".)
+
+  HOW IT'S BUILT:
+    - <script type="module" src="/src/main.jsx"> loads our React code.
+    - The small inline script runs BEFORE React starts. It reads the saved theme and sets
+      data-theme on <html> right away, so a dark-mode user never sees a white flash
+      while the app is loading.
+    - theme-color tints the browser bar on phones.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1730" />
+    <title>Settlr: Manage money, together</title>
+    <script>
+      try {
+        var saved = localStorage.getItem('settlr-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

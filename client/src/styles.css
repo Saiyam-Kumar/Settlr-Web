@@ -1,0 +1,126 @@
+/* =====================================================================
+   FILE: client/src/styles.css
+
+   WHAT:  The Settlr design system: every colour, button, input, card and chip.
+
+   HOW IT'S BUILT:
+   1. COLOURS ARE VARIABLES. Names like --card and --ink are defined once on :root
+      (light theme). The dark theme redefines the SAME names under
+      :root[data-theme='dark']. Every rule below uses var(--name), so switching the
+      data-theme attribute (theme.js) restyles the whole app. Never write a raw
+      colour in a component; always use a variable.
+   2. Small reusable CLASSES (.card, .chip, .btn-primary ...) build every screen.
+   3. Later stages APPEND new sections at the bottom of this file (sidebar, modal, ...).
+   ===================================================================== */
+
+/* ---------- Colours: light theme ---------- */
+:root {
+  --primary: #2f55d4;       /* main blue: buttons, links, highlights */
+  --primary-dark: #2547b8;  /* button hover */
+  --primary-soft: #eaeffd;  /* pale blue backgrounds */
+  --ink: #101828;           /* main text */
+  --muted: #667085;         /* secondary text */
+  --line: #e3e8f0;          /* thin borders */
+  --surface: #f4f6fa;       /* page background */
+  --card: #ffffff;          /* cards */
+  --field: #ffffff;         /* input background */
+  --field-line: #d0d5dd;    /* input border */
+  --hover: #f8fafc;         /* hover background */
+  --chip: #eef1f6;          /* neutral chip background */
+  --green: #12b76a;         /* money coming in / success */
+  --red: #f04438;           /* money owed / errors */
+  --amber: #f79009;         /* warnings */
+  --sidebar: #0b1730;       /* dark navy sidebar */
+  --shadow: 0 2px 12px rgba(16, 24, 40, 0.06);
+  --radius: 14px;
+}
+
+/* ---------- Colours: dark theme (same names, new values) ---------- */
+:root[data-theme='dark'] {
+  --primary: #5b7cfa;
+  --primary-dark: #4a6ae8;
+  --primary-soft: #1e2a52;
+  --ink: #e6eaf5;
+  --muted: #93a0bc;
+  --line: #25304a;
+  --surface: #0e1424;
+  --card: #161e33;
+  --field: #111a2e;
+  --field-line: #2d3a58;
+  --hover: #1c2640;
+  --chip: #222c47;
+  --green: #32d583;
+  --red: #f97066;
+  --amber: #fdb022;
+  --sidebar: #080e1d;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; } /* padding never makes an element wider than its width */
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+a { color: var(--primary); font-weight: 600; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { background: var(--chip); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+
+/* ---------- Text helpers ---------- */
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.page-title { font-size: 27px; font-weight: 700; }
+.section-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.stat-value { font-size: 26px; font-weight: 700; }
+
+/* ---------- Buttons ---------- */
+button { font-family: inherit; cursor: pointer; }
+.btn-primary, .btn-secondary, .btn-danger {
+  border-radius: 10px; padding: 11px 16px; font-weight: 600; font-size: 13px; white-space: nowrap;
+}
+.btn-primary { border: 0; background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-primary:disabled { opacity: 0.6; cursor: default; }
+.btn-secondary { background: var(--card); color: var(--ink); border: 1px solid var(--field-line); }
+.btn-secondary:hover { background: var(--hover); }
+/* color-mix blends the red with transparent so it works in both themes */
+.btn-danger { background: var(--card); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); }
+.btn-danger:hover { background: color-mix(in srgb, var(--red) 10%, transparent); }
+
+/* ---------- Forms ---------- */
+label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+input, select {
+  font-family: inherit; font-size: 14px; color: var(--ink);
+  background: var(--field); border: 1px solid var(--field-line); border-radius: 10px; padding: 11px 14px;
+  outline: none; min-width: 0; transition: border-color 0.15s, box-shadow 0.15s;
+}
+input::placeholder { color: var(--muted); opacity: 0.7; }
+input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 85, 212, 0.15); }
+.field-error, .form-error { color: var(--red); font-size: 12px; font-weight: 600; }
+
+/* ---------- Cards and chips ---------- */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-block; padding: 3px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 600; background: var(--chip);
+}
+.chip-green { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+.chip-red { background: color-mix(in srgb, var(--red) 18%, transparent); color: var(--red); }
+.chip-amber { background: color-mix(in srgb, var(--amber) 22%, transparent); color: var(--amber); }
+
+/* ---------- Layout helpers ---------- */
+.container { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 20px; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.stack { display: grid; gap: 8px; }
