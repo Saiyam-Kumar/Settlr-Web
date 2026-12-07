@@ -1,16 +1,13 @@
 /**
- * FILE: client/src/main.jsx   (UPDATED: adds the router and the login provider)
+ * FILE: client/src/main.jsx   (UPDATED: adds the toast provider)
  *
- * WHAT:  The starting point. It draws <App /> inside <div id="root"> and wraps it in two
- *        "providers", the order matters:
+ * WHAT:  The starting point. It draws <App /> inside <div id="root"> and wraps it in
+ *        "providers" (shared services every page can use). The ORDER matters:
  *
- *          <BrowserRouter>    makes URLs work (/login, /trips ...) without page reloads
- *            <AuthProvider>   makes "who is signed in" available to every component
- *              <App />
- *
- *        AuthProvider sits INSIDE the router because it (and the pages) use router hooks.
- *
- * CONNECTS TO: index.html (root div), App.jsx, auth/AuthContext.jsx.
+ *          <BrowserRouter>    URLs work without page reloads
+ *            <AuthProvider>   "who is signed in" is available everywhere
+ *              <ToastProvider>  pop-up messages ("Expense saved") from anywhere
+ *                <App />
  */
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
@@ -23,12 +20,15 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { AuthProvider } from './auth/AuthContext.jsx';
+import { ToastProvider } from './components/Toast.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <ToastProvider>
+          <App />
+        </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,

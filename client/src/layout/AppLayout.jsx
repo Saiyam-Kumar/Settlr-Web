@@ -1,37 +1,31 @@
 /**
- * FILE: client/src/layout/AppLayout.jsx
+ * FILE: client/src/layout/AppLayout.jsx   (UPDATED: new paths under /app, Investments added)
  *
- * WHAT:  The frame around every signed-in page: the navy SIDEBAR on the left (logo,
- *        7 menu links, your name, theme switch, sign out) and the page area on the right.
- *        On phones the sidebar becomes a slide-out menu opened by a hamburger button.
+ * WHAT:  The frame around every signed-in page: the sidebar (logo, menu, your name, theme
+ *        switch, sign out) and the page area. On phones the sidebar becomes a slide-out menu.
  *
  * HOW IT'S BUILT:
- *   - NAV is a plain array of links. We loop over it with .map() so adding a menu
- *     item later is one line.
- *   - <NavLink> is React Router's link. It does not reload the page, and it adds the
- *     class "active" to the link of the current page (we style that blue).
- *   - <Outlet /> is the hole where the CURRENT page is drawn. App.jsx nests every
- *     private page inside this layout, so the sidebar stays put while the page changes.
- *   - menuOpen (state) controls the mobile slide-out menu.
- *   - The theme button flips light/dark with the same theme.js used in Stage 4.
- *
- * CONNECTS TO: App.jsx (route nesting), AuthContext (user, logout), theme.js, Logo.jsx.
- *              Styles: ".shell", ".sidebar", ".nav-item" in styles.css.
+ *   - NAV is an array of links; .map() draws them. `soon: true` shows a small "Soon" tag.
+ *   - <NavLink> adds the class "active" to the link of the current page (styled as a glowing
+ *     gradient pill). `end` makes "/app" match only the dashboard, not every /app/... page.
+ *   - <Outlet /> is the hole where the current page is drawn (see App.jsx).
+ *   - The signed-in app now lives under /app, so the public landing page can own "/".
  */
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import { applyTheme, getTheme } from '../theme.js';
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: '▦', end: true }, // end: "/" must not match every page
-  { to: '/personal', label: 'Personal Expenses', icon: '₹' },
-  { to: '/trips', label: 'My Trips', icon: '✈' },
-  { to: '/settlements', label: 'Settlements', icon: '⇄' },
-  { to: '/budgets', label: 'Budgets', icon: '◎' },
-  { to: '/analytics', label: 'Analytics', icon: '◔' },
-  { to: '/settings', label: 'Settings', icon: '⚙' },
+  { to: '/app', label: 'Dashboard', icon: '▦', end: true },
+  { to: '/app/personal', label: 'Personal Expenses', icon: '₹' },
+  { to: '/app/trips', label: 'My Trips', icon: '✈', soon: true },
+  { to: '/app/settlements', label: 'Settlements', icon: '⇄', soon: true },
+  { to: '/app/budgets', label: 'Budgets', icon: '◎', soon: true },
+  { to: '/app/investments', label: 'Investments', icon: '↗', soon: true },
+  { to: '/app/analytics', label: 'Analytics', icon: '◔', soon: true },
+  { to: '/app/settings', label: 'Settings', icon: '⚙', soon: true },
 ];
 
 export default function AppLayout() {
@@ -54,13 +48,13 @@ export default function AppLayout() {
 
       {/* Clicking anywhere inside the sidebar closes the mobile menu */}
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)}>
-        <div className="brand-row">
+        <Link to="/" className="brand-row" aria-label="Settlr home">
           <Logo />
           <div>
             <div className="brand-name">Settlr</div>
             <div className="brand-caption">EXPENSE MANAGER</div>
           </div>
-        </div>
+        </Link>
 
         <div className="sidebar-section">MENU</div>
         <nav>
@@ -68,6 +62,7 @@ export default function AppLayout() {
             <NavLink key={item.to} to={item.to} end={item.end} className="nav-item">
               <span className="nav-icon">{item.icon}</span>
               {item.label}
+              {item.soon && <span className="nav-soon">SOON</span>}
             </NavLink>
           ))}
         </nav>

@@ -36,7 +36,7 @@ export default function Register() {
       setError('');
       try {
         await loginWithGoogle(credential);
-        navigate('/', { replace: true });
+        navigate('/app', { replace: true });
       } catch (e) {
         setError(e.message);
       }
@@ -44,7 +44,7 @@ export default function Register() {
     [loginWithGoogle, navigate],
   );
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/app" replace />;
 
   async function submit(e) {
     e.preventDefault();
@@ -53,7 +53,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register(name, email, password);
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     } catch (err) {
       setError(err.message);
       setFields(err.fields || {});

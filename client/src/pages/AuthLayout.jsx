@@ -12,6 +12,7 @@
  *
  * CONNECTS TO: used by Login.jsx and Register.jsx. Styles: ".auth-*" in styles.css.
  */
+import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
@@ -42,6 +43,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
       <main className="auth-panel">
         <div className="auth-card">
+          <Link to="/" className="back-home">← Back to home</Link>
           <h1>{title}</h1>
           <p className="muted">{subtitle}</p>
           {children}

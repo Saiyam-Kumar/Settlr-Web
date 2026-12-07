@@ -1,66 +1,125 @@
 /**
- * FILE: client/src/pages/Dashboard.jsx
+ * FILE: client/src/pages/Dashboard.jsx   (REPLACES the Stage 5 placeholder)
  *
- * WHAT:  The home page after sign-in. For now: a greeting, four empty stat cards and a
- *        "what is coming" roadmap list. In Stage 7 the cards fill with real numbers and
- *        a spending chart appears.
+ * WHAT:  The home page after sign-in, now with REAL numbers from your account:
+ *        a gradient greeting card with this month's spending, four stat cards, a 6-month
+ *        chart, your five latest expenses, and "coming next" cards for trips and investing.
  *
  * HOW IT'S BUILT:
- *   - useAuth() gives us the signed-in user, so we can greet them by first name.
- *   - STATS is an array we loop over, to avoid repeating the same card four times.
- *   - The roadmap shows plainly what each future page will do.
+ *   - On load, one effect calls GET /api/personal-expenses/summary (server/routes/personal.js)
+ *     and stores the answer in `data`. Until it arrives, the numbers show 0.
+ *   - <CountUp> makes the money numbers count up smoothly when the data arrives.
+ *   - The "Trip expenses" and "To be settled" cards are honest placeholders: they say
+ *     "Soon" because trips are the next feature we are building.
  *
- * CONNECTS TO: AuthContext. Shown inside AppLayout's <Outlet />.
+ * CONNECTS TO: api.js, AuthContext (name), components CountUp / MonthBars / CategoryChip.
  */
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-
-const STATS = [
-  { label: 'This month', note: 'Personal spending' },
-  { label: 'All-time personal', note: 'Every expense logged' },
-  { label: 'Trip expenses', note: 'Across all trips' },
-  { label: 'To be settled', note: 'Who owes whom' },
-];
-
-const ROADMAP = [
-  { to: '/personal', title: 'Personal Expenses', text: 'Add, search, filter and export what you spend.' },
-  { to: '/trips', title: 'My Trips', text: 'Create trips, invite friends and share expenses.' },
-  { to: '/settlements', title: 'Settlements', text: 'See who owes whom and mark payments as done.' },
-  { to: '/budgets', title: 'Budgets', text: 'Monthly limits and expenses that repeat automatically.' },
-];
+import CategoryChip from '../components/CategoryChip.jsx';
+import CountUp from '../components/CountUp.jsx';
+import MonthBars from '../components/MonthBars.jsx';
+import { prettyDate } from '../lib/dates.js';
+import { formatINR } from '../lib/money.js';
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api('/personal-expenses/summary')
+      .then(setData)
+      .catch((e) => setError(e.message));
+  }, []);
+
+  const firstName = user.name.split(' ')[0];
+
   return (
     <>
-      <div className="page-head">
+      <section className="hero-card">
         <div>
-          <h1 className="page-title">Hi, {user.name.split(' ')[0]}</h1>
-          <p className="muted">Your money, at a glance.</p>
+          <h1>Hi, {firstName}</h1>
+          <p>Here is your money at a glance.</p>
         </div>
-      </div>
-
-      <div className="stat-grid">
-        {STATS.map((s) => (
-          <div className="card stat-card" key={s.label}>
-            <span className="stat-label">{s.label}</span>
-            <span className="stat-value">₹0.00</span>
-            <span className="muted small">{s.note}</span>
-          </div>
-        ))}
-      </div>
-
-      <section className="card">
-        <h2 className="section-title">What you can do in Settlr</h2>
-        <div className="roadmap">
-          {ROADMAP.map((r) => (
-            <Link to={r.to} className="roadmap-item" key={r.to}>
-              <strong>{r.title}</strong>
-              <span className="muted small">{r.text}</span>
-            </Link>
-          ))}
+        <div className="hero-month">
+          <div className="small" style={{ opacity: 0.85 }}>Spent this month</div>
+          <div className="big"><CountUp to={data?.thisMonthPaise ?? 0} format={formatINR} /></div>
+          <Link className="btn-light btn-link" style={{ marginTop: 10, display: 'inline-flex' }} to="/app/personal?new=1">＋ Add expense</Link>
         </div>
       </section>
+
+      {error && <p className="form-error" role="alert">{error}</p>}
+
+      <div className="stat-grid">
+        <div className="card stat-card" style={{ '--tint': '#6366f1' }}>
+          <span className="stat-icon">₹</span>
+          <span className="stat-label">This month</span>
+          <span className="stat-value"><CountUp to={data?.thisMonthPaise ?? 0} format={formatINR} /></span>
+          <span className="muted small">Personal spending</span>
+        </div>
+        <div className="card stat-card" style={{ '--tint': '#0ea5e9' }}>
+          <span className="stat-icon">Σ</span>
+          <span className="stat-label">All-time personal</span>
+          <span className="stat-value"><CountUp to={data?.allTimePaise ?? 0} format={formatINR} /></span>
+          <span className="muted small">Every expense logged</span>
+        </div>
+        <div className="card stat-card" style={{ '--tint': '#f59e0b' }}>
+          <span className="stat-icon">✈</span>
+          <span className="stat-label">Trip expenses <span className="chip chip-amber">Soon</span></span>
+          <span className="stat-value">₹0.00</span>
+          <span className="muted small">Shared with friends</span>
+        </div>
+        <div className="card stat-card" style={{ '--tint': '#10b981' }}>
+          <span className="stat-icon">⇄</span>
+          <span className="stat-label">To be settled <span className="chip chip-amber">Soon</span></span>
+          <span className="stat-value">₹0.00</span>
+          <span className="muted small">Who owes whom</span>
+        </div>
+      </div>
+
+      <div className="dash-grid">
+        <section className="card">
+          <h2 className="section-title">Spending: last 6 months</h2>
+          {data ? <MonthBars data={data.byMonth} /> : <p className="muted">Loading…</p>}
+        </section>
+
+        <section className="card">
+          <h2 className="section-title">Recent expenses</h2>
+          {data && data.recent.length === 0 && (
+            <p className="muted">
+              No expenses yet. <Link to="/app/personal?new=1">Add your first one</Link>.
+            </p>
+          )}
+          {data?.recent.map((e) => (
+            <div className="recent-row" key={e.id}>
+              <div>
+                <strong>{e.name}</strong>
+                <div className="row-meta">
+                  <CategoryChip category={e.category} />
+                  <span className="muted small">{prettyDate(e.date)}</span>
+                </div>
+              </div>
+              <span className="amount">{formatINR(e.amountPaise)}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      <div className="coming-grid">
+        <Link to="/app/trips" className="card coming-card">
+          <span className="stat-icon" style={{ '--tint': '#f59e0b' }}>✈</span>
+          <strong>Trips with friends <span className="chip chip-amber">Soon</span></strong>
+          <span className="muted small">Invite friends, add shared expenses and see who owes whom.</span>
+        </Link>
+        <Link to="/app/investments" className="card coming-card">
+          <span className="stat-icon" style={{ '--tint': '#8b5cf6' }}>↗</span>
+          <strong>Investments <span className="chip chip-amber">Soon</span></strong>
+          <span className="muted small">Track funds, stocks, FDs and gold, with goals and net worth.</span>
+        </Link>
+      </div>
     </>
   );
 }
