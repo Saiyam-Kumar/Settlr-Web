@@ -17,14 +17,15 @@
  *          routes  -> the actual API endpoints
  *          notFound / errorHandler -> must be LAST
  *
- * CONNECTS TO: server.js calls createApp(). Later stages plug route files in below.
+ * CONNECTS TO: server.js calls createApp(). Each feature adds one line in the routes block.
  */
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
-import authRoutes from './routes/auth.js'; // NEW in Stage 3
+import authRoutes from './routes/auth.js';
+import personalRoutes from './routes/personal.js'; // NEW: personal expenses
 import { errorHandler, notFound } from './middleware/error.js';
 
 export function createApp() {
@@ -39,9 +40,10 @@ export function createApp() {
   // A simple "is the server alive?" endpoint. Hosting platforms use this too.
   app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'settlr-api' }));
 
-  // ---- Route files plug in here ----
-  app.use('/api/auth', authRoutes); // NEW in Stage 3: everything in routes/auth.js starts with /api/auth
-  // Stage 6:  app.use('/api/personal-expenses', personalRoutes);
+  // ---- Route files plug in here: one line per feature ----
+  app.use('/api/auth', authRoutes); // everything in routes/auth.js starts with /api/auth
+  app.use('/api/personal-expenses', personalRoutes); // NEW: everything in routes/personal.js starts with /api/personal-expenses
+  // Next drop:  app.use('/api/trips', tripRoutes);
 
   app.use(notFound); // no route matched: 404
   app.use(errorHandler); // catches every error: must be the very last
