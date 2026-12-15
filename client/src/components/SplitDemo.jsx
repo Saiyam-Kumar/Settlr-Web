@@ -22,10 +22,10 @@ import { formatINR, parseRupeesToPaise } from '../lib/money.js';
 import { computeSplit, SplitError } from '../lib/split.js';
 
 const PEOPLE = [
-  { name: 'Aarav', color: '#6366f1' },
-  { name: 'Diya', color: '#ec4899' },
-  { name: 'Kabir', color: '#10b981' },
-  { name: 'Meera', color: '#f59e0b' },
+  { name: 'Saiyam', color: '#6366f1' },
+  { name: 'Stuti', color: '#ec4899' },
+  { name: 'Krish', color: '#10b981' },
+  { name: 'Akhil', color: '#f59e0b' },
 ];
 const MODES = [
   { id: 'EQUAL', label: 'Equally' },

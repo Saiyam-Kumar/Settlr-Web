@@ -63,21 +63,21 @@ export default function HeroScene() {
           <div className="mini-row">
             <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
               <span className="dot" style={{ background: '#f59e0b22', color: '#f59e0b' }}>🍽</span>
-              <div><b>Beach shack dinner</b><small>Paid by Diya</small></div>
+              <div><b>Beach shack dinner</b><small>Paid by Saiyam</small></div>
             </div>
             <span className="mini-amt">₹3,200</span>
           </div>
           <div className="mini-row">
             <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
               <span className="dot" style={{ background: '#0ea5e922', color: '#0ea5e9' }}>🛵</span>
-              <div><b>Scooter rental</b><small>Paid by Kabir</small></div>
+              <div><b>Scooter rental</b><small>Paid by Stuti</small></div>
             </div>
             <span className="mini-amt">₹1,800</span>
           </div>
           <div className="mini-row">
             <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
               <span className="dot" style={{ background: '#8b5cf622', color: '#8b5cf6' }}>🏨</span>
-              <div><b>Hotel, 2 nights</b><small>Paid by Aarav</small></div>
+              <div><b>Hotel, 2 nights</b><small>Paid by Sam</small></div>
             </div>
             <span className="mini-amt">₹12,000</span>
           </div>

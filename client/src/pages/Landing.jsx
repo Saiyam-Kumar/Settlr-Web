@@ -274,7 +274,7 @@ export default function Landing() {
       <footer className="l-footer">
         <div className="l-container l-footer-inner">
           <span><b>Settlr</b> · Manage money, together.</span>
-          <span>Built with React, Node.js and MongoDB</span>
+          <span>© 2026 Settlr. All rights reserved.</span>
         </div>
       </footer>
     </div>
