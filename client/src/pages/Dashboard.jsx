@@ -9,10 +9,12 @@
  *   - On load, one effect calls GET /api/personal-expenses/summary (server/routes/personal.js)
  *     and stores the answer in `data`. Until it arrives, the numbers show 0.
  *   - <CountUp> makes the money numbers count up smoothly when the data arrives.
- *   - The "Trip expenses" and "To be settled" cards are honest placeholders: they say
- *     "Soon" because trips are the next feature we are building.
+ *   - The "Trip expenses" and "To be settled" cards use REAL trip numbers from GET /api/trips
+ *     (totals across all your trips). That request is separate: if it fails, only those two
+ *     cards fall back to zero; the personal-expense cards still work.
  *
- * CONNECTS TO: api.js, AuthContext (name), components CountUp / MonthBars / CategoryChip.
+ * CONNECTS TO: api.js, AuthContext (name), components CountUp / MonthBars / CategoryChip,
+ *              pages/Trips.jsx and pages/Settlements.jsx (the cards link there).
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -27,13 +29,20 @@ import { formatINR } from '../lib/money.js';
 export default function Dashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [trips, setTrips] = useState(null); // { totals } from GET /api/trips
   const [error, setError] = useState('');
 
   useEffect(() => {
     api('/personal-expenses/summary')
       .then(setData)
       .catch((e) => setError(e.message));
+    api('/trips')
+      .then(setTrips)
+      .catch(() => {}); // trips are optional on this page: the two trip cards just stay at zero
   }, []);
+
+  const totals = trips?.totals;
+  const net = (totals?.youAreOwedPaise ?? 0) - (totals?.youOwePaise ?? 0); // + friends owe you, - you owe friends
 
   const firstName = user.name.split(' ')[0];
 
@@ -66,18 +75,18 @@ export default function Dashboard() {
           <span className="stat-value"><CountUp to={data?.allTimePaise ?? 0} format={formatINR} /></span>
           <span className="muted small">Every expense logged</span>
         </div>
-        <div className="card stat-card" style={{ '--tint': '#f59e0b' }}>
+        <Link to="/app/trips" className="card stat-card" style={{ '--tint': '#f59e0b', color: 'inherit' }}>
           <span className="stat-icon">✈</span>
-          <span className="stat-label">Trip expenses <span className="chip chip-amber">Soon</span></span>
-          <span className="stat-value">₹0.00</span>
-          <span className="muted small">Shared with friends</span>
-        </div>
-        <div className="card stat-card" style={{ '--tint': '#10b981' }}>
+          <span className="stat-label">Trip expenses</span>
+          <span className="stat-value"><CountUp to={totals?.totalSpentPaise ?? 0} format={formatINR} /></span>
+          <span className="muted small">{totals?.tripCount ? `Shared across ${totals.tripCount} trip${totals.tripCount === 1 ? '' : 's'}` : 'Shared with friends'}</span>
+        </Link>
+        <Link to="/app/settlements" className="card stat-card" style={{ '--tint': '#10b981', color: 'inherit' }}>
           <span className="stat-icon">⇄</span>
-          <span className="stat-label">To be settled <span className="chip chip-amber">Soon</span></span>
-          <span className="stat-value">₹0.00</span>
-          <span className="muted small">Who owes whom</span>
-        </div>
+          <span className="stat-label">To be settled</span>
+          <span className={`stat-value ${net > 0 ? 'pos' : net < 0 ? 'neg' : ''}`}><CountUp to={Math.abs(net)} format={formatINR} /></span>
+          <span className="muted small">{net > 0 ? 'Friends owe you' : net < 0 ? 'You owe friends' : totals?.tripCount ? 'All settled up' : 'Who owes whom'}</span>
+        </Link>
       </div>
 
       <div className="dash-grid">
@@ -111,7 +120,7 @@ export default function Dashboard() {
       <div className="coming-grid">
         <Link to="/app/trips" className="card coming-card">
           <span className="stat-icon" style={{ '--tint': '#f59e0b' }}>✈</span>
-          <strong>Trips with friends <span className="chip chip-amber">Soon</span></strong>
+          <strong>Trips with friends <span className="chip chip-green">Live</span></strong>
           <span className="muted small">Invite friends, add shared expenses and see who owes whom.</span>
         </Link>
         <Link to="/app/investments" className="card coming-card">

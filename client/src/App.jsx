@@ -15,6 +15,9 @@
  *   - The /app route wraps its children in AppLayout (the sidebar). Children are drawn in
  *     AppLayout's <Outlet />. The "index" route is the page shown at exactly /app.
  *   - Pages not built yet use <ComingSoon />; swap one line when a feature is ready.
+ *   - Trips (Drop 2) are live: /app/trips (list), /app/trips/:id (one trip), /app/settlements.
+ *   - The sign-in redirect remembers the query string too (location.search), so an invite link
+ *     like /app/trips?join=K7MPX2QA still opens the join dialog after you log in.
  */
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext.jsx';
@@ -25,12 +28,16 @@ import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import PersonalExpenses from './pages/PersonalExpenses.jsx';
 import Register from './pages/Register.jsx';
+import Settlements from './pages/Settlements.jsx';
+import TripDetail from './pages/TripDetail.jsx';
+import Trips from './pages/Trips.jsx';
+import './trips.css';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <div className="splash">Loading…</div>;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return children;
 }
 
@@ -53,33 +60,9 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="personal" element={<PersonalExpenses />} />
-        <Route
-          path="trips"
-          element={
-            <ComingSoon
-              title="My Trips"
-              icon="✈"
-              text="Share expenses with friends and settle up."
-              points={[
-                'Create a trip and invite friends with a code',
-                'Everyone adds what they paid and who shares it',
-                'Split equally, by exact amount, by percentage or by shares',
-                'Every friend sees the same live balances',
-              ]}
-            />
-          }
-        />
-        <Route
-          path="settlements"
-          element={
-            <ComingSoon
-              title="Settlements"
-              icon="⇄"
-              text="See who owes whom and mark payments as done."
-              points={['The fewest payments that clear everyone', 'Mark a payment as paid and balances update for all', 'A history of completed payments']}
-            />
-          }
-        />
+        <Route path="trips" element={<Trips />} />
+        <Route path="trips/:id" element={<TripDetail />} />
+        <Route path="settlements" element={<Settlements />} />
         <Route
           path="budgets"
           element={

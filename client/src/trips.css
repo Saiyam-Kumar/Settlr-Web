@@ -1,0 +1,154 @@
+/* =====================================================================
+   FILE: client/src/trips.css
+
+   WHAT:  Styles for the trips feature: the trip list, a single trip, the split form,
+          settle-up, and the Settlements page. It builds on the tokens in styles.css
+          (var(--primary), var(--card), var(--green) ...), so light and dark themes work
+          without any extra code here.
+   RULES: never write a raw colour for text or surfaces: use the variables.
+          "Owed" is always green and "owes" is always red, everywhere in the app.
+   ===================================================================== */
+
+/* ---------- shared bits ---------- */
+.avatar {
+  width: var(--size, 34px); height: var(--size, 34px); border-radius: 50%; flex: none;
+  display: inline-grid; place-items: center; color: #fff; font-weight: 700;
+  font-size: calc(var(--size, 34px) * 0.42); border: 2px solid var(--card-solid);
+}
+.avatar-stack { display: flex; }
+.avatar-stack .avatar + .avatar { margin-left: -10px; }
+.avatar-more { background: var(--chip) !important; color: var(--muted); font-size: 11px; }
+
+.btn-danger-solid { border: 0; border-radius: 12px; padding: 11px 18px; font-weight: 600; font-size: 13px; background: var(--red); color: #fff; }
+.btn-danger-solid:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-danger-solid:disabled { opacity: 0.6; cursor: default; }
+.modal.modal-wide { max-width: 640px; }
+.confirm-text { line-height: 1.6; color: var(--ink); }
+
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--primary); }
+.link-btn:hover { text-decoration: underline; }
+.back-link { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-block; margin-bottom: 6px; }
+
+/* ---------- trip list ---------- */
+.trip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.trip-card { display: grid; gap: 14px; color: var(--ink); transition: transform 0.2s, border-color 0.2s; }
+.trip-card:hover { transform: translateY(-3px); text-decoration: none; border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.trip-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.trip-card h3 { font-size: 17px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.trip-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.trip-total { display: grid; gap: 2px; }
+.trip-total strong { font-size: 20px; letter-spacing: -0.02em; }
+.balance-pill { padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.balance-pill.owed { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.balance-pill.owes { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.balance-pill.even { background: var(--chip); color: var(--muted); }
+
+/* ---------- join dialog ---------- */
+.code-input { text-transform: uppercase; letter-spacing: 0.25em; font-size: 20px; font-weight: 700; text-align: center; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.found-trip { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--primary) 9%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); }
+.claim-list { display: grid; gap: 8px; }
+.claim-option {
+  flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--field-line); background: var(--field); color: var(--ink); font-size: 14px; cursor: pointer;
+}
+.claim-option:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.claim-option input { accent-color: var(--primary); margin: 0; }
+
+/* ---------- one trip ---------- */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.detail-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; } /* minmax(0, 1fr): the column may shrink below its content instead of stretching the page */
+.trip-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.trip-hero-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+.trip-hero-stats > div { display: grid; gap: 2px; }
+.trip-hero-stats strong { font-size: 22px; letter-spacing: -0.02em; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.card-head .section-title { margin: 0; }
+
+.invite-box { display: grid; gap: 12px; }
+.invite-code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.18em;
+  text-align: center; padding: 14px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--primary) 45%, transparent);
+  background: color-mix(in srgb, var(--primary) 7%, transparent); user-select: all;
+}
+.invite-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.invite-actions > * { flex: 1 1 auto; }
+
+.member-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.member-row:last-child { border-bottom: 0; }
+.member-info { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.member-name { font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.member-bal { text-align: right; display: grid; gap: 2px; }
+.member-bal strong { font-size: 14px; }
+.add-member { display: flex; gap: 8px; margin-top: 12px; }
+.add-member input { flex: 1; }
+.bal-bar { height: 5px; border-radius: 99px; background: var(--chip); overflow: hidden; margin-top: 4px; }
+.bal-bar > i { display: block; height: 100%; border-radius: 99px; }
+.bal-bar > i.owed { background: var(--green); }
+.bal-bar > i.owes { background: var(--red); }
+
+.transfer-row, .history-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.transfer-row:last-child, .history-row:last-child { border-bottom: 0; }
+.transfer-who { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; flex-wrap: wrap; }
+.transfer-arrow { color: var(--muted); font-weight: 700; }
+.transfer-row.mine { background: color-mix(in srgb, var(--primary) 7%, transparent); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 12px; border-bottom-color: transparent; }
+.all-settled { text-align: center; padding: 18px 10px; display: grid; gap: 4px; }
+.all-settled .big { font-size: 30px; }
+
+.expense-card { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.expense-card:last-child { border-bottom: 0; }
+.expense-card .row-actions { grid-column: 1 / -1; }
+.expense-title { font-weight: 600; overflow-wrap: anywhere; }
+.expense-right { text-align: right; display: grid; gap: 2px; }
+
+/* ---------- the split form ---------- */
+.trip-form { display: grid; gap: 16px; }
+.split-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--chip); }
+.split-tab { border: 0; border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 600; background: transparent; color: var(--muted); }
+.split-tab:hover { color: var(--ink); }
+.split-tab[aria-pressed='true'] { background: var(--card-solid); color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
+.split-help { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.split-people { display: grid; gap: 6px; }
+.split-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 110px 96px; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--field);
+}
+.split-row.off { opacity: 0.55; }
+.split-row.no-value { grid-template-columns: minmax(0, 1fr) 96px; }
+.split-person { flex-direction: row; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; min-width: 0; }
+.split-person input { accent-color: var(--primary); margin: 0; width: 16px; height: 16px; flex: none; }
+.split-person span.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-row input.value { padding: 8px 10px; font-size: 13px; text-align: right; }
+.split-share { text-align: right; font-weight: 700; font-size: 13px; }
+.split-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.split-status { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: var(--chip); color: var(--muted); }
+.split-status.ok { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.split-status.bad { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
+.split-tools { display: flex; gap: 8px; }
+
+/* ---------- Settlements page ---------- */
+.settle-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.settle-card { display: grid; gap: 4px; }
+.settle-card .stat-value { font-size: 28px; }
+.settle-group h2 { font-size: 15px; margin-bottom: 4px; }
+.trip-tag { font-size: 11px; font-weight: 600; }
+
+/* ---------- phones ---------- */
+@media (max-width: 860px) {
+  /* minmax(0, 1fr), not 1fr: plain 1fr will not shrink below its content and pushes the page sideways */
+  .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .trip-hero-stats { gap: 20px; }
+}
+@media (max-width: 480px) {
+  .split-row { grid-template-columns: minmax(0, 1fr) 84px; }
+  .split-row .split-share { grid-column: 1 / -1; text-align: left; padding-left: 26px; font-weight: 600; color: var(--muted); }
+  .split-row.no-value { grid-template-columns: minmax(0, 1fr) auto; }
+  .split-row.no-value .split-share { grid-column: auto; padding: 0; text-align: right; color: var(--ink); font-weight: 700; }
+  .split-tab { font-size: 11px; padding: 9px 2px; }
+  .invite-code { font-size: 22px; }
+}
+
+/* a stat card that is a link (dashboard) keeps the card look */
+a.stat-card, a.stat-card:hover { text-decoration: none; }

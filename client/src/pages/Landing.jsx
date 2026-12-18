@@ -32,9 +32,9 @@ import { applyTheme, getTheme } from '../theme.js';
 import '../landing.css';
 
 const FEATURES = [
-  { icon: '✈', title: 'Trips with friends', status: 'Soon', text: 'Create a trip, share an invite code, and everyone adds what they paid. Everyone sees the same balances.' },
+  { icon: '✈', title: 'Trips with friends', status: 'Live', text: 'Create a trip, share an invite code, and everyone adds what they paid. Everyone sees the same balances.' },
   { icon: '⚖', title: 'Four ways to split', status: 'Demo below', text: 'Equally, by exact amounts, by percentage or by shares. Always adding up to the exact paisa.' },
-  { icon: '⇄', title: 'Smart settle-up', status: 'Soon', text: 'Settlr finds the fewest payments that clear everyone. 10 people never need more than 9 transfers.' },
+  { icon: '⇄', title: 'Smart settle-up', status: 'Live', text: 'Settlr finds the fewest payments that clear everyone. 10 people never need more than 9 transfers.' },
   { icon: '₹', title: 'Personal expenses', status: 'Live', text: 'Add, search, filter and export what you spend. Deleted something by mistake? Undo it.' },
   { icon: '◎', title: 'Budgets and recurring', status: 'Soon', text: 'Monthly limits per category and bills that add themselves, like rent and subscriptions.' },
   { icon: '↗', title: 'Investments and net worth', status: 'Soon', text: 'Track funds, stocks, FDs and gold in one place, with gains, goals and your net worth over time.' },

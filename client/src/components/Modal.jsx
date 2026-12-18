@@ -9,10 +9,11 @@
  *        - onMouseDown on the dark backdrop closes it only when the click is on the
  *          backdrop itself (e.target === e.currentTarget), not on the card
  *        - role="dialog" + aria-modal help screen readers
+ *        - `wide` gives forms with many fields (the trip expense form) more room on desktop
  */
 import { useEffect } from 'react';
 
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, children, wide = false }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -26,7 +27,7 @@ export default function Modal({ title, onClose, children }) {
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal${wide ? ' modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="icon-btn-plain" onClick={onClose} aria-label="Close">✕</button>

@@ -1,5 +1,5 @@
 /**
- * FILE: client/src/layout/AppLayout.jsx   (UPDATED: new paths under /app, Investments added)
+ * FILE: client/src/layout/AppLayout.jsx   (UPDATED: Trips and Settlements are live: no "Soon" tag)
  *
  * WHAT:  The frame around every signed-in page: the sidebar (logo, menu, your name, theme
  *        switch, sign out) and the page area. On phones the sidebar becomes a slide-out menu.
@@ -20,8 +20,8 @@ import { applyTheme, getTheme } from '../theme.js';
 const NAV = [
   { to: '/app', label: 'Dashboard', icon: '▦', end: true },
   { to: '/app/personal', label: 'Personal Expenses', icon: '₹' },
-  { to: '/app/trips', label: 'My Trips', icon: '✈', soon: true },
-  { to: '/app/settlements', label: 'Settlements', icon: '⇄', soon: true },
+  { to: '/app/trips', label: 'My Trips', icon: '✈' },
+  { to: '/app/settlements', label: 'Settlements', icon: '⇄' },
   { to: '/app/budgets', label: 'Budgets', icon: '◎', soon: true },
   { to: '/app/investments', label: 'Investments', icon: '↗', soon: true },
   { to: '/app/analytics', label: 'Analytics', icon: '◔', soon: true },
