@@ -25,7 +25,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import authRoutes from './routes/auth.js';
-import personalRoutes from './routes/personal.js'; // NEW: personal expenses
+import personalRoutes from './routes/personal.js'; // personal expenses
+import tripRoutes from './routes/trips.js'; // NEW: shared trips
 import { errorHandler, notFound } from './middleware/error.js';
 
 export function createApp() {
@@ -42,8 +43,8 @@ export function createApp() {
 
   // ---- Route files plug in here: one line per feature ----
   app.use('/api/auth', authRoutes); // everything in routes/auth.js starts with /api/auth
-  app.use('/api/personal-expenses', personalRoutes); // NEW: everything in routes/personal.js starts with /api/personal-expenses
-  // Next drop:  app.use('/api/trips', tripRoutes);
+  app.use('/api/personal-expenses', personalRoutes); // everything in routes/personal.js starts with /api/personal-expenses
+  app.use('/api/trips', tripRoutes); // NEW: everything in routes/trips.js starts with /api/trips
 
   app.use(notFound); // no route matched: 404
   app.use(errorHandler); // catches every error: must be the very last
