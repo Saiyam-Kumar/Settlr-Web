@@ -22,16 +22,20 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext.jsx';
 import AppLayout from './layout/AppLayout.jsx';
+import Analytics from './pages/Analytics.jsx';
+import Budgets from './pages/Budgets.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import PersonalExpenses from './pages/PersonalExpenses.jsx';
 import Register from './pages/Register.jsx';
+import Settings from './pages/Settings.jsx';
 import Settlements from './pages/Settlements.jsx';
 import TripDetail from './pages/TripDetail.jsx';
 import Trips from './pages/Trips.jsx';
 import './trips.css';
+import './budgets.css';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -63,17 +67,7 @@ export default function App() {
         <Route path="trips" element={<Trips />} />
         <Route path="trips/:id" element={<TripDetail />} />
         <Route path="settlements" element={<Settlements />} />
-        <Route
-          path="budgets"
-          element={
-            <ComingSoon
-              title="Budgets"
-              icon="◎"
-              text="Stay in control of your monthly spending."
-              points={['A monthly limit for each category', 'Warnings at 80% and when you go over', 'Recurring expenses like rent and subscriptions that add themselves']}
-            />
-          }
-        />
+        <Route path="budgets" element={<Budgets />} />
         <Route
           path="investments"
           element={
@@ -90,14 +84,8 @@ export default function App() {
             />
           }
         />
-        <Route
-          path="analytics"
-          element={<ComingSoon title="Analytics" icon="◔" text="See where your money goes." points={['Spending by category', 'Month-by-month trends', 'Your biggest expenses']} />}
-        />
-        <Route
-          path="settings"
-          element={<ComingSoon title="Settings" icon="⚙" text="Your profile and data." points={['Your name and theme', 'Download or back up your data', 'Change your password']} />}
-        />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

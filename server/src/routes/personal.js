@@ -25,6 +25,10 @@
  * PAGINATION: ?page=2&limit=25 -> skip 25 rows, return 25. hasMore tells the browser
  *   whether a "Load more" button is needed.
  *
+ * RECURRING: the three GET routes call catchUp() first, so expenses that a recurring rule should
+ *   have added by now (rent, subscriptions) are there when you look. (It runs AFTER the filters are
+ *   checked, so a bad request never touches the database.)
+ *
  * CONNECTS TO: models/PersonalExpense.js, lib/*.js (schemas, filter builder, csv, dates),
  *              middleware/auth.js (requireAuth) and validate.js.
  */
@@ -37,6 +41,7 @@ import { personalExpensesCsv } from '../lib/csv.js';
 import { buildFilter } from '../lib/expenseQuery.js';
 import { cleanQuery, expenseBodySchema, listQuerySchema } from '../lib/personalSchemas.js';
 import { requireAuth } from '../middleware/auth.js';
+import { catchUp } from '../middleware/catchUp.js';
 import { validateBody } from '../middleware/validate.js';
 import { PersonalExpense } from '../models/PersonalExpense.js';
 
@@ -63,6 +68,7 @@ const sumAndCount = (filter) =>
 // ---------- GET / : list ----------
 router.get('/', async (req, res) => {
   const query = parseQuery(req.query);
+  await catchUp(req); // recurring rent/subscriptions that are due get added first (lib/recurringRun.js)
   const filter = buildFilter(req.userId, query);
 
   // Run the list query and the total query at the same time
@@ -87,6 +93,7 @@ router.get('/', async (req, res) => {
 
 // ---------- GET /summary : dashboard numbers ----------
 router.get('/summary', async (req, res) => {
+  await catchUp(req);
   const { start, end } = monthRange(currentMonth());
   const months = lastMonths(6);
   const base = buildFilter(req.userId, {});
@@ -114,6 +121,7 @@ router.get('/summary', async (req, res) => {
 // ---------- GET /export.csv ----------
 router.get('/export.csv', async (req, res) => {
   const query = parseQuery(req.query);
+  await catchUp(req);
   const expenses = await PersonalExpense.find(buildFilter(req.userId, query))
     .sort({ date: -1, _id: -1 })
     .limit(EXPORT_LIMIT)

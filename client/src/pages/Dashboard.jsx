@@ -15,6 +15,8 @@
  *
  * CONNECTS TO: api.js, AuthContext (name), components CountUp / MonthBars / CategoryChip,
  *              pages/Trips.jsx and pages/Settlements.jsx (the cards link there).
+ *   - BUDGET ALERTS: a card appears only when a budget this month is at 80% or more (or over).
+ *     It comes from GET /api/budgets; like trips, a failure there never breaks the page.
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -30,6 +32,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [trips, setTrips] = useState(null); // { totals } from GET /api/trips
+  const [alerts, setAlerts] = useState([]); // budgets at 80%+ this month (from GET /api/budgets)
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -39,6 +42,9 @@ export default function Dashboard() {
     api('/trips')
       .then(setTrips)
       .catch(() => {}); // trips are optional on this page: the two trip cards just stay at zero
+    api('/budgets')
+      .then((b) => setAlerts(b.budgets.filter((x) => x.status !== 'ok')))
+      .catch(() => {}); // budget warnings are a bonus: if they fail the page is unaffected
   }, []);
 
   const totals = trips?.totals;
@@ -88,6 +94,26 @@ export default function Dashboard() {
           <span className="muted small">{net > 0 ? 'Friends owe you' : net < 0 ? 'You owe friends' : totals?.tripCount ? 'All settled up' : 'Who owes whom'}</span>
         </Link>
       </div>
+
+      {alerts.length > 0 && (
+        <section className="card alert-card">
+          <div className="card-head" style={{ marginBottom: 0 }}>
+            <h2 className="section-title" style={{ margin: 0 }}>Budget alerts</h2>
+            <Link to="/app/budgets" className="link-btn small">Manage budgets</Link>
+          </div>
+          {alerts.map((b) => (
+            <div className="alert-row" key={b.key}>
+              <span className={`alert-dot ${b.status}`} />
+              <strong>{b.key}</strong>
+              <span>
+                {b.status === 'over'
+                  ? `is over budget by ${formatINR(-b.remainingPaise)}`
+                  : b.remainingPaise === 0 ? 'has reached its limit' : `is ${b.percent}% used, ${formatINR(b.remainingPaise)} left`}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
 
       <div className="dash-grid">
         <section className="card">

@@ -207,6 +207,7 @@ export default function PersonalExpenses() {
               <div className="row-meta">
                 <CategoryChip category={e.category} />
                 <span className="muted small">{prettyDate(e.date)}</span>
+                {e.recurring && <span className="chip" title="Added automatically by a recurring expense">↻ Recurring</span>}
               </div>
             </div>
             <span className="amount">{formatINR(e.amountPaise)}</span>

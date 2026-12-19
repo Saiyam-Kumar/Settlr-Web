@@ -7,3 +7,6 @@
  * CONNECTS TO: personalSchemas.js (validation), models/PersonalExpense.js (database).
  */
 export const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Education', 'Other'];
+
+// Budgets can be set per category, or for "Overall" (everything together)
+export const BUDGET_KEYS = ['Overall', ...CATEGORIES];

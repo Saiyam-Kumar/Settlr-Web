@@ -26,4 +26,6 @@ export function getTheme() {
 export function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem(KEY, theme);
+  // Tell the rest of the app (the sidebar button and the Settings page both show the theme)
+  window.dispatchEvent(new CustomEvent('settlr-theme', { detail: theme }));
 }

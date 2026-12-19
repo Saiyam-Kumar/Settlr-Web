@@ -35,11 +35,16 @@ const schema = new mongoose.Schema(
     },
     category: { type: String, required: true, enum: CATEGORIES },
     date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+    // Set only on expenses that a recurring rule created (see lib/recurringRun.js)
+    recurringId: { type: mongoose.Schema.Types.ObjectId, ref: 'RecurringExpense' },
   },
   { timestamps: true },
 );
 
 schema.index({ userId: 1, date: -1 });
+// One rule can create at most ONE expense per day. This is what makes catching up safe to repeat
+// (partial: expenses without a recurringId are not affected at all).
+schema.index({ recurringId: 1, date: 1 }, { unique: true, partialFilterExpression: { recurringId: { $exists: true } } });
 
 schema.set('toJSON', {
   transform: (_doc, ret) => ({
@@ -48,6 +53,7 @@ schema.set('toJSON', {
     amountPaise: ret.amountPaise,
     category: ret.category,
     date: ret.date,
+    ...(ret.recurringId ? { recurring: true } : {}), // only present for expenses a recurring rule created
   }),
 });
 

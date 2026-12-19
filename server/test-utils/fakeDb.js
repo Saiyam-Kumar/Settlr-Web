@@ -16,7 +16,12 @@
  *   Model.deleteMany(q)           remove all that match
  *   doc.save() / doc.deleteOne()  write back / remove
  *   doc.members.id(x) .pull(x)    the "sub-document array" helpers used for trip members
- *   queries: plain equality, { $in: [...] }, and dotted paths like 'members.userId'
+ *   Model.findOneAndUpdate(q, update, { upsert, new })   $set updates, optional insert-if-missing
+ *   Model.exists(q)
+ *   queries: plain equality, { $in, $gte, $lte, $gt, $lt, $ne }, and dotted paths like 'members.userId'
+ *   chainable queries: .sort() .limit() .select() .lean() (select and lean do nothing here)
+ *   unique indexes, including compound ones like ['userId', 'key'] (documents missing one of the
+ *   fields are skipped, like a MongoDB partial index)
  *
  * IMPORTANT BEHAVIOUR: a document you get back is a COPY. Changing it does nothing until you
  *   call save(), exactly like the real database. That catches "forgot to save" bugs.
@@ -66,12 +71,27 @@ function valuesAt(doc, path) {
   return current;
 }
 
+const comparable = (v) => (v instanceof Date ? v.getTime() : v);
+
 function matches(doc, query = {}) {
   return Object.entries(query).every(([path, cond]) => {
     const values = valuesAt(doc, path).filter((v) => v !== undefined);
-    if (cond && typeof cond === 'object' && '$in' in cond) {
-      const wanted = new Set(cond.$in.map(sid));
-      return values.some((v) => wanted.has(sid(v)));
+    if (cond && typeof cond === 'object' && !(cond instanceof Date)) {
+      return Object.entries(cond).every(([op, arg]) => {
+        switch (op) {
+          case '$in': {
+            const wanted = new Set(arg.map(sid));
+            return values.some((v) => wanted.has(sid(v)));
+          }
+          case '$ne':
+            return values.every((v) => sid(v) !== sid(arg));
+          case '$gte': return values.some((v) => comparable(v) >= comparable(arg));
+          case '$lte': return values.some((v) => comparable(v) <= comparable(arg));
+          case '$gt': return values.some((v) => comparable(v) > comparable(arg));
+          case '$lt': return values.some((v) => comparable(v) < comparable(arg));
+          default: throw new Error(`fakeDb does not support the ${op} operator`);
+        }
+      });
     }
     return values.some((v) => sid(v) === sid(cond));
   });
@@ -98,6 +118,23 @@ function sortRows(rows, spec = {}) {
  */
 function makeModel({ unique = [], subArrays = [] } = {}) {
   const store = new Map(); // _id -> plain data
+
+  /** A list that can be awaited directly OR chained, like a Mongoose query. */
+  class Query {
+    constructor(rows) { this.rows = rows; }
+    sort(spec) { this.rows = sortRows(this.rows, spec); return this; }
+    limit(n) { this.rows = this.rows.slice(0, n); return this; }
+    select() { return this; }
+    lean() { return this; }
+    then(resolve, reject) { return Promise.resolve(this.rows).then(resolve, reject); }
+  }
+  /** Same idea for a single document (findOne / findById): awaitable, and .select() does nothing. */
+  class OneQuery {
+    constructor(doc) { this.doc = doc; }
+    select() { return this; }
+    lean() { return this; }
+    then(resolve, reject) { return Promise.resolve(this.doc).then(resolve, reject); }
+  }
 
   /** Turn stored data into a "document": data fields plus save() and deleteOne(). */
   function wrap(data) {
@@ -129,41 +166,64 @@ function makeModel({ unique = [], subArrays = [] } = {}) {
   }
 
   function checkUnique(doc) {
-    for (const field of unique) {
+    for (const spec of unique) {
+      const fields = Array.isArray(spec) ? spec : [spec];
+      if (fields.some((f) => doc[f] === undefined || doc[f] === null)) continue; // not in a partial index
       for (const other of store.values()) {
-        if (sid(other._id) !== sid(doc._id) && other[field] === doc[field]) {
-          throw Object.assign(new Error(`E11000 duplicate key error: ${field}`), { code: 11000 });
+        if (sid(other._id) !== sid(doc._id) && fields.every((f) => sid(other[f]) === sid(doc[f]))) {
+          throw Object.assign(new Error(`E11000 duplicate key error: ${fields.join('+')}`), { code: 11000 });
         }
       }
     }
   }
 
+
   const rowsMatching = (query) => [...store.values()].filter((d) => matches(d, query));
 
+  async function create(data) {
+    const data2 = plain(data);
+    for (const field of subArrays) data2[field] = (data2[field] ?? []).map((x) => ({ _id: newId(), ...x }));
+    const now = tick();
+    const doc = wrap({ _id: newId(), ...data2, createdAt: now, updatedAt: now });
+    checkUnique(doc);
+    store.set(sid(doc._id), plain(doc));
+    return doc;
+  }
+
   return {
-    async create(data) {
-      const data2 = plain(data);
-      for (const field of subArrays) data2[field] = (data2[field] ?? []).map((x) => ({ _id: newId(), ...x }));
-      const now = tick();
-      const doc = wrap({ _id: newId(), ...data2, createdAt: now, updatedAt: now });
-      checkUnique(doc);
-      store.set(sid(doc._id), plain(doc));
-      return doc;
-    },
-    /** Awaitable list that also supports .sort(), like a Mongoose query. */
-    find(query) {
-      const rows = rowsMatching(query).map(wrap);
-      const result = Promise.resolve(rows);
-      result.sort = (spec) => Promise.resolve(sortRows(rows, spec));
-      return result;
-    },
-    async findOne(query) {
+    create,
+    find: (query) => new Query(rowsMatching(query).map(wrap)),
+    findOne(query) {
       const found = rowsMatching(query)[0];
-      return found ? wrap(found) : null;
+      return new OneQuery(found ? wrap(found) : null);
     },
-    async findById(id) {
+    findById(id) {
       const found = store.get(sid(id));
-      return found ? wrap(found) : null;
+      return new OneQuery(found ? wrap(found) : null);
+    },
+    async exists(query) {
+      return rowsMatching(query).length ? { _id: rowsMatching(query)[0]._id } : null;
+    },
+    /** update is { $set: {...} } or a plain object of fields. options: { new, upsert } */
+    async findOneAndUpdate(query, update, options = {}) {
+      const set = update.$set ?? update;
+      const found = rowsMatching(query)[0];
+      if (!found) {
+        if (!options.upsert) return null;
+        // insert-if-missing: the equality parts of the query become fields of the new document
+        const base = Object.fromEntries(Object.entries(query).filter(([, v]) => v === null || typeof v !== 'object'));
+        return create({ ...base, ...set });
+      }
+      const before = wrap(found);
+      const doc = wrap({ ...found, ...plain(set) });
+      checkUnique(doc);
+      await doc.save();
+      return options.new ? doc : before;
+    },
+    async deleteOne(query) {
+      const found = rowsMatching(query)[0];
+      if (found) store.delete(sid(found._id));
+      return { deletedCount: found ? 1 : 0 };
     },
     async countDocuments(query) {
       return rowsMatching(query).length;
@@ -184,30 +244,56 @@ export function createFakeDb() {
     TripExpense: makeModel(),
     TripSettlement: makeModel(),
     User: makeModel({ unique: ['email'] }),
+    // Drop 3
+    PersonalExpense: makeModel({ unique: [['recurringId', 'date']] }), // one expense per rule per day, like the real partial index
+    Budget: makeModel({ unique: [['userId', 'key']] }),
+    RecurringExpense: makeModel(),
   };
-  /** Create a user and return it. Its id is what goes into the login token. */
-  db.addUser = async (name, email = `${name.toLowerCase().replace(/\W+/g, '')}@example.com`) => db.User.create({ name, email });
+  /** Create a user and return it. Its id is what goes into the login token. `extra` adds fields such as passwordHash. */
+  db.addUser = async (name, email = `${name.toLowerCase().replace(/\W+/g, '')}@example.com`, extra = {}) => db.User.create({ name, email, ...extra });
   return db;
 }
 
 // ---------------------------------------------------------------- HTTP helpers
-/** Express app = real trips router + the real JSON/cookie/error middleware, backed by `db`. */
-export async function createTestApp(db) {
+/**
+ * Express app = the REAL routers + the real JSON/cookie/error middleware, backed by `db`.
+ *   createTestApp(db)   only the trips router (Drop 2 tests)
+ *   createApiApp(db)    trips + budgets + recurring + analytics + account (Drop 3 tests)
+ */
+async function buildApp(db, which) {
   setTestEnv();
-  const [{ default: express }, { default: cookieParser }, { createTripsRouter }, { errorHandler, notFound }] = await Promise.all([
+  const [{ default: express }, { default: cookieParser }, { errorHandler, notFound }] = await Promise.all([
     import('express'),
     import('cookie-parser'),
-    import('../src/routes/trips.js'),
     import('../src/middleware/error.js'),
   ]);
   const app = express();
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
-  app.use('/api/trips', createTripsRouter(db));
+
+  if (which.includes('trips')) {
+    const { createTripsRouter } = await import('../src/routes/trips.js');
+    app.use('/api/trips', createTripsRouter(db));
+  }
+  if (which.includes('drop3')) {
+    const [{ createBudgetsRouter }, { createRecurringRouter }, { createAnalyticsRouter }, { createAccountRouter }] = await Promise.all([
+      import('../src/routes/budgets.js'),
+      import('../src/routes/recurring.js'),
+      import('../src/routes/analytics.js'),
+      import('../src/routes/account.js'),
+    ]);
+    app.use('/api/budgets', createBudgetsRouter(db));
+    app.use('/api/recurring', createRecurringRouter(db));
+    app.use('/api/analytics', createAnalyticsRouter(db));
+    app.use('/api/account', createAccountRouter({ ...db, TripSettlement: db.TripSettlement }));
+  }
   app.use(notFound);
   app.use(errorHandler);
   return app;
 }
+
+export const createTestApp = (db) => buildApp(db, ['trips']);
+export const createApiApp = (db) => buildApp(db, ['trips', 'drop3']);
 
 export const cookieFor = (userId) => `token=${jwt.sign({ sub: String(userId) }, TEST_SECRET)}`;
 

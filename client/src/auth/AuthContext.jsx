@@ -62,7 +62,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, loginWithGoogle, logout }),
+    // updateUser lets the Settings page replace the user after a name change (the sidebar updates at once)
+    () => ({ user, loading, login, register, loginWithGoogle, logout, updateUser: setUser }),
     [user, loading, login, register, loginWithGoogle, logout],
   );
 

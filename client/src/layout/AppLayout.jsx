@@ -22,10 +22,10 @@ const NAV = [
   { to: '/app/personal', label: 'Personal Expenses', icon: '₹' },
   { to: '/app/trips', label: 'My Trips', icon: '✈' },
   { to: '/app/settlements', label: 'Settlements', icon: '⇄' },
-  { to: '/app/budgets', label: 'Budgets', icon: '◎', soon: true },
+  { to: '/app/budgets', label: 'Budgets', icon: '◎' },
   { to: '/app/investments', label: 'Investments', icon: '↗', soon: true },
-  { to: '/app/analytics', label: 'Analytics', icon: '◔', soon: true },
-  { to: '/app/settings', label: 'Settings', icon: '⚙', soon: true },
+  { to: '/app/analytics', label: 'Analytics', icon: '◔' },
+  { to: '/app/settings', label: 'Settings', icon: '⚙' },
 ];
 
 export default function AppLayout() {
@@ -36,6 +36,13 @@ export default function AppLayout() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  // The Settings page can change the theme too: follow it so the sidebar button shows the right label
+  useEffect(() => {
+    const follow = (e) => setTheme(e.detail);
+    window.addEventListener('settlr-theme', follow);
+    return () => window.removeEventListener('settlr-theme', follow);
+  }, []);
 
   return (
     <div className="shell">

@@ -26,7 +26,11 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import authRoutes from './routes/auth.js';
 import personalRoutes from './routes/personal.js'; // personal expenses
-import tripRoutes from './routes/trips.js'; // NEW: shared trips
+import tripRoutes from './routes/trips.js'; // shared trips
+import accountRoutes from './routes/account.js'; // NEW (Drop 3): profile, password, backup
+import analyticsRoutes from './routes/analytics.js'; // NEW (Drop 3)
+import budgetRoutes from './routes/budgets.js'; // NEW (Drop 3)
+import recurringRoutes from './routes/recurring.js'; // NEW (Drop 3)
 import { errorHandler, notFound } from './middleware/error.js';
 
 export function createApp() {
@@ -44,7 +48,11 @@ export function createApp() {
   // ---- Route files plug in here: one line per feature ----
   app.use('/api/auth', authRoutes); // everything in routes/auth.js starts with /api/auth
   app.use('/api/personal-expenses', personalRoutes); // everything in routes/personal.js starts with /api/personal-expenses
-  app.use('/api/trips', tripRoutes); // NEW: everything in routes/trips.js starts with /api/trips
+  app.use('/api/trips', tripRoutes); // everything in routes/trips.js starts with /api/trips
+  app.use('/api/budgets', budgetRoutes);
+  app.use('/api/recurring', recurringRoutes);
+  app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/account', accountRoutes);
 
   app.use(notFound); // no route matched: 404
   app.use(errorHandler); // catches every error: must be the very last

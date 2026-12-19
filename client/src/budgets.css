@@ -1,0 +1,111 @@
+/* =====================================================================
+   FILE: client/src/budgets.css
+
+   WHAT:  Styles for Drop 3: Budgets + Recurring, Analytics, and Settings.
+          Built on the tokens in styles.css (var(--card), var(--green) ...), so light and
+          dark themes work with no extra code. Never write a raw colour for text or surfaces.
+   COLOURS: green = on track, amber = 80% or more, red = over. The same meaning everywhere.
+   ===================================================================== */
+
+/* ---------- shared ---------- */
+.seg { display: inline-grid; grid-auto-flow: column; gap: 4px; padding: 4px; border-radius: 14px; background: var(--chip); }
+.seg button { border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; background: transparent; color: var(--muted); white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--card-solid); color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
+.check-row { flex-direction: row; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+.check-row input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
+.locked-note { font-size: 13px; line-height: 1.6; padding: 12px 14px; border-radius: 12px; background: var(--chip); color: var(--muted); }
+.locked-note strong { color: var(--ink); }
+.toolbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+/* ---------- progress bars ---------- */
+.progress { position: relative; height: 10px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.progress-fill { display: block; height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.progress-fill.ok { background: var(--green); }
+.progress-fill.warn { background: var(--amber); }
+.progress-fill.over { background: var(--red); }
+.progress-tick { position: absolute; left: 80%; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+
+/* ---------- budgets ---------- */
+.budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.budget-card { display: grid; gap: 12px; }
+.budget-card.over { border-color: color-mix(in srgb, var(--red) 55%, transparent); }
+.budget-card.warn { border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
+.budget-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.budget-amounts { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.budget-amounts strong { font-size: 20px; letter-spacing: -0.02em; }
+.status-text { font-size: 12px; font-weight: 700; }
+.status-text.ok { color: var(--green); }
+.status-text.warn { color: var(--amber); }
+.status-text.over { color: var(--red); }
+.budget-overall { display: grid; gap: 14px; }
+.budget-overall .big { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.add-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.add-chip { border: 1px dashed var(--field-line); background: transparent; color: var(--ink); border-radius: 99px; padding: 8px 14px; font-size: 13px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
+.add-chip:hover { border-color: var(--primary); color: var(--primary); }
+.add-chip small { color: var(--muted); font-weight: 500; }
+
+/* ---------- recurring ---------- */
+.rule-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.rule-row:last-child { border-bottom: 0; }
+.rule-main { flex: 1 1 220px; min-width: 0; display: grid; gap: 4px; }
+.rule-title { font-weight: 600; overflow-wrap: anywhere; }
+.rule-row.inactive .rule-title, .rule-row.inactive .amount { opacity: 0.55; }
+.rule-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.info-note { padding: 12px 16px; border-radius: 14px; font-size: 13px; line-height: 1.6; background: color-mix(in srgb, var(--primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent); }
+
+/* ---------- alerts on the dashboard ---------- */
+.alert-card { display: grid; gap: 10px; }
+.alert-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.alert-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.alert-dot.warn { background: var(--amber); }
+.alert-dot.over { background: var(--red); }
+
+/* ---------- analytics ----------
+   (class names start with "ring", not "donut": landing.css already owns .donut and .donut-wrap for its demo, and
+   all stylesheets are global, so a shared name would paint that demo behind this chart) */
+.range-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.analytics-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ring-wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
+.ring { position: relative; width: 200px; height: 200px; }
+.ring svg { width: 100%; height: 100%; }
+.ring-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; padding: 0 36px; }
+.ring-center strong { font-size: 17px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.legend { display: grid; gap: 4px; min-width: 0; }
+.legend-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; font-size: 13px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 4px; }
+.legend-row .pct { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.top-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.top-row:last-child { border-bottom: 0; }
+.top-rank { width: 24px; height: 24px; border-radius: 8px; background: var(--chip); color: var(--muted); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.top-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.change { font-size: 12px; font-weight: 700; }
+.change.up { color: var(--red); }
+.change.down { color: var(--green); }
+
+/* ---------- settings ---------- */
+.settings-stack { display: grid; gap: 16px; max-width: 720px; }
+.settings-card { display: grid; gap: 14px; }
+.settings-card h2 { font-size: 16px; }
+.profile-line { display: flex; align-items: center; gap: 14px; }
+.profile-line .avatar { --size: 56px; }
+.theme-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.theme-choice { display: grid; gap: 8px; padding: 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--field); color: var(--ink); text-align: left; font-weight: 600; }
+.theme-choice[aria-pressed='true'] { border-color: var(--primary); }
+.theme-swatch { height: 44px; border-radius: 10px; border: 1px solid var(--line); }
+.theme-swatch.light { background: linear-gradient(135deg, #f4f6fb 50%, #ffffff 50%); }
+.theme-swatch.dark { background: linear-gradient(135deg, #0b1020 50%, #161e38 50%); }
+.data-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- phones ---------- */
+@media (max-width: 860px) {
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .ring-wrap { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .legend { width: 100%; }
+  .rule-actions { width: 100%; }
+  .seg { width: 100%; grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .range-row .seg { grid-template-columns: repeat(4, 1fr); grid-auto-flow: column; }
+  .range-row .seg button { padding: 8px 4px; font-size: 12px; }
+}
