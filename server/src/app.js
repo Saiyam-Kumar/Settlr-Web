@@ -30,6 +30,10 @@ import tripRoutes from './routes/trips.js'; // shared trips
 import accountRoutes from './routes/account.js'; // NEW (Drop 3): profile, password, backup
 import analyticsRoutes from './routes/analytics.js'; // NEW (Drop 3)
 import budgetRoutes from './routes/budgets.js'; // NEW (Drop 3)
+import goalRoutes from './routes/goals.js'; // NEW (Drop 4)
+import incomeRoutes from './routes/income.js'; // NEW (Drop 4)
+import investmentRoutes from './routes/investments.js'; // NEW (Drop 4)
+import netWorthRoutes from './routes/networth.js'; // NEW (Drop 4)
 import recurringRoutes from './routes/recurring.js'; // NEW (Drop 3)
 import { errorHandler, notFound } from './middleware/error.js';
 
@@ -53,6 +57,10 @@ export function createApp() {
   app.use('/api/recurring', recurringRoutes);
   app.use('/api/analytics', analyticsRoutes);
   app.use('/api/account', accountRoutes);
+  app.use('/api/income', incomeRoutes);
+  app.use('/api/investments', investmentRoutes);
+  app.use('/api/goals', goalRoutes);
+  app.use('/api/networth', netWorthRoutes);
 
   app.use(notFound); // no route matched: 404
   app.use(errorHandler); // catches every error: must be the very last

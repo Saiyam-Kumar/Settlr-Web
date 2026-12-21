@@ -24,8 +24,8 @@
  */
 import { Router } from 'express';
 import { AppError } from '../lib/errors.js';
-import { addDays } from '../lib/calendar.js';
-import { anchorsFor, firstOnOrAfter, ruleStatus, ruleToJSON } from '../lib/recurrence.js';
+import { anchorsFor, ruleStatus, ruleToJSON } from '../lib/recurrence.js';
+import { applyRuleEdit, assertStartWindow } from '../lib/ruleEdit.js';
 import { createRecurringSchema, updateRecurringSchema } from '../lib/budgetSchemas.js';
 import { makeCatchUp } from '../lib/recurringRun.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -35,7 +35,6 @@ import { PersonalExpense as RealPersonal } from '../models/PersonalExpense.js';
 import { RecurringExpense as RealRecurring } from '../models/RecurringExpense.js';
 
 const MAX_RULES = 50;
-const WINDOW_DAYS = 366;
 const isId = (x) => /^[a-f\d]{24}$/i.test(String(x));
 
 const STATUS_ORDER = { ACTIVE: 0, PAUSED: 1, ENDED: 2 };
@@ -67,8 +66,7 @@ export function createRecurringRouter({ RecurringExpense, PersonalExpense }) {
   router.post('/', validateBody(createRecurringSchema), async (req, res) => {
     await catchUp(req); // sets req.today
     const { startDate } = req.body;
-    if (startDate < addDays(req.today, -WINDOW_DAYS)) throw new AppError(400, 'Please check the highlighted fields.', { startDate: ['The start date can be at most a year ago.'] });
-    if (startDate > addDays(req.today, WINDOW_DAYS)) throw new AppError(400, 'Please check the highlighted fields.', { startDate: ['The start date can be at most a year ahead.'] });
+    assertStartWindow(startDate, req.today);
     if ((await RecurringExpense.countDocuments({ userId: req.userId })) >= MAX_RULES) {
       throw new AppError(409, `You can have at most ${MAX_RULES} recurring expenses. Delete one you no longer need.`);
     }
@@ -95,23 +93,10 @@ export function createRecurringRouter({ RecurringExpense, PersonalExpense }) {
     await catchUp(req); // sets req.today, and settles anything due first
     const fresh = await RecurringExpense.findOne({ _id: rule._id, userId: req.userId }); // the catch-up may have moved it
     const { name, amountPaise, category, endDate, active } = req.body;
-
-    if (endDate && endDate < fresh.startDate) {
-      throw new AppError(400, 'Please check the highlighted fields.', { endDate: ['The end date cannot be before the start date.'] });
-    }
-
-    const resuming = active && !fresh.active;
     fresh.name = name;
     fresh.amountPaise = amountPaise;
     fresh.category = category;
-    fresh.endDate = endDate ?? undefined;
-    fresh.active = active;
-    if (resuming) fresh.nextDate = firstOnOrAfter(fresh, fresh.nextDate, req.today); // skip what was missed
-
-    if (fresh.active && fresh.endDate && fresh.nextDate > fresh.endDate) {
-      if (resuming) throw new AppError(400, 'Please check the highlighted fields.', { endDate: ['That end date has already passed, so there is nothing left to add. Choose a later date.'] });
-      fresh.active = false; // the new end date is before the next occurrence: the rule is finished
-    }
+    applyRuleEdit(fresh, { endDate, active }, req.today);
 
     await fresh.save();
     await catchUp(req); // a resumed rule may be due today

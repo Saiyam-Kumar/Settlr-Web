@@ -11,7 +11,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { agentFor, createApiApp, createFakeDb, setTestEnv } from '../test-utils/fakeDb.js';
+import { agentFor, createApiApp, createFakeDb, newId, setTestEnv } from '../test-utils/fakeDb.js';
 
 setTestEnv();
 const { addDays, utcToday } = await import('../src/lib/calendar.js');
@@ -172,8 +172,38 @@ test('backup: never contains anyone else\'s data, emails, secrets or invite code
   assert.equal(data.budgets.length, 1);
 });
 
+test('backup: includes income, investments with transactions and SIP plans, goals and liabilities', async () => {
+  await db.Income.create({ userId: asha._id, source: 'Acme', amountPaise: 8_500_000, category: 'Salary', date: TODAY });
+  const goal = await db.Goal.create({ userId: asha._id, name: 'Emergency fund', targetPaise: 1_000_000, targetDate: addDays(TODAY, 100) });
+  const h = await db.Holding.create({ userId: asha._id, name: 'Index fund', type: 'MUTUAL_FUND', valuePaise: 600_000, valueDate: TODAY, valueSetAt: new Date(), goalId: goal._id });
+  const sipId = newId();
+  await db.InvestmentTransaction.create({ userId: asha._id, holdingId: h._id, kind: 'BUY', amountPaise: 500_000, date: addDays(TODAY, -90) });
+  await db.InvestmentTransaction.create({ userId: asha._id, holdingId: h._id, kind: 'BUY', amountPaise: 50_000, date: addDays(TODAY, -30), sipId, note: 'SIP' });
+  await db.SipPlan.create({ userId: asha._id, holdingId: h._id, amountPaise: 50_000, frequency: 'MONTHLY', startDate: addDays(TODAY, -60), nextDate: addDays(TODAY, 30), anchorDay: 1, anchorMonth: 1, active: true });
+  await db.Liability.create({ userId: asha._id, name: 'Car loan', type: 'Car loan', outstandingPaise: 300_000 });
+
+  const data = JSON.parse((await as(asha).get('/api/account/export')).text);
+  assert.deepEqual(data.income, [{ date: TODAY, source: 'Acme', amountPaise: 8_500_000, category: 'Salary' }]);
+  assert.deepEqual(data.goals, [{ name: 'Emergency fund', targetPaise: 1_000_000, targetDate: addDays(TODAY, 100) }]);
+  assert.deepEqual(data.liabilities, [{ name: 'Car loan', type: 'Car loan', outstandingPaise: 300_000 }]);
+  const inv = data.investments[0];
+  assert.deepEqual([inv.name, inv.type, inv.valuePaise, inv.goal], ['Index fund', 'MUTUAL_FUND', 600_000, 'Emergency fund']);
+  assert.deepEqual(inv.transactions.map((t) => [t.kind, t.amountPaise, t.fromSip]), [['BUY', 50_000, true], ['BUY', 500_000, false]], 'newest first');
+  assert.equal(inv.sipPlans[0].frequency, 'MONTHLY');
+});
+
+test('backup: investments, income, goals and liabilities of other people never appear', async () => {
+  await db.Income.create({ userId: ravi._id, source: 'RAVI SALARY', amountPaise: 1, category: 'Salary', date: TODAY });
+  const rg = await db.Goal.create({ userId: ravi._id, name: 'RAVI GOAL', targetPaise: 1 });
+  const rh = await db.Holding.create({ userId: ravi._id, name: 'RAVI FUND', type: 'STOCK', valuePaise: 1, valueDate: TODAY, valueSetAt: new Date(), goalId: rg._id });
+  await db.InvestmentTransaction.create({ userId: ravi._id, holdingId: rh._id, kind: 'BUY', amountPaise: 1, date: TODAY, note: 'RAVI NOTE' });
+  await db.Liability.create({ userId: ravi._id, name: 'RAVI LOAN', type: 'Other', outstandingPaise: 1 });
+  const text = (await as(asha).get('/api/account/export')).text;
+  for (const secret of ['RAVI SALARY', 'RAVI GOAL', 'RAVI FUND', 'RAVI NOTE', 'RAVI LOAN']) assert.ok(!text.includes(secret), secret);
+});
+
 test('backup: a brand-new account gets a valid, empty backup', async () => {
   const data = JSON.parse((await as(googler).get('/api/account/export')).text);
-  assert.deepEqual([data.personalExpenses, data.budgets, data.recurringExpenses, data.trips], [[], [], [], []]);
+  assert.deepEqual([data.personalExpenses, data.budgets, data.recurringExpenses, data.trips, data.income, data.investments, data.goals, data.liabilities], [[], [], [], [], [], [], [], []]);
   assert.equal(data.profile.name, 'Gita');
 });

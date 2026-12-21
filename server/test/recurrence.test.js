@@ -16,7 +16,7 @@ import { createFakeDb, newId, setTestEnv } from '../test-utils/fakeDb.js';
 setTestEnv();
 const { addDays, daysBetween, daysInMonth, monthsEnding, pickToday, shiftMonth } = await import('../src/lib/calendar.js');
 const { anchorsFor, firstOnOrAfter, nextAfter } = await import('../src/lib/recurrence.js');
-const { MAX_PER_RULE, makeCatchUp, materializeDue } = await import('../src/lib/recurringRun.js');
+const { MAX_PER_RULE, makeCatchUp, materializeDue, materializeSips } = await import('../src/lib/recurringRun.js');
 
 function rng(seed) {
   let a = seed;
@@ -272,4 +272,31 @@ test('catch-up wrapper: sets today from the header and never lets a failure brea
   assert.equal(await catchUp(req), 0);
   assert.deepEqual(logged, ['database is down']);
   assert.match(req.today, /^\d{4}-\d{2}-\d{2}$/, 'falls back to the server date for a bad header');
+});
+
+// =================================================================== the same engine for SIP plans (Drop 4)
+test('sip generator: each due day becomes one BUY on the holding, flagged with the plan', async () => {
+  const db = createFakeDb();
+  const holdingId = newId();
+  const plan = await db.SipPlan.create({ userId: USER, holdingId, amountPaise: 500_000, frequency: 'MONTHLY', startDate: '2026-01-05', nextDate: '2026-01-05', ...anchorsFor('2026-01-05'), active: true });
+  assert.equal(await materializeSips(db, USER, '2026-03-10'), 3);
+  const rows = db.InvestmentTransaction._all().sort((a, b) => (a.date < b.date ? -1 : 1));
+  assert.deepEqual(rows.map((r) => [r.date, r.kind, r.amountPaise]), [['2026-01-05', 'BUY', 500_000], ['2026-02-05', 'BUY', 500_000], ['2026-03-05', 'BUY', 500_000]]);
+  assert.ok(rows.every((r) => String(r.sipId) === String(plan._id) && String(r.holdingId) === String(holdingId) && String(r.userId) === USER));
+  assert.equal(await materializeSips(db, USER, '2026-03-10'), 0, 'safe to repeat');
+});
+
+test('sip generator: three requests at once never double a purchase, and a crash half way is repaired', async () => {
+  const db = createFakeDb();
+  const holdingId = newId();
+  const plan = await db.SipPlan.create({ userId: USER, holdingId, amountPaise: 1_000, frequency: 'WEEKLY', startDate: '2026-01-01', nextDate: '2026-01-01', ...anchorsFor('2026-01-01'), active: true });
+  const counts = await Promise.all([materializeSips(db, USER, '2026-01-29'), materializeSips(db, USER, '2026-01-29'), materializeSips(db, USER, '2026-01-29')]);
+  assert.equal(counts.reduce((a, b) => a + b, 0), 5);
+  assert.deepEqual(db.InvestmentTransaction._all().map((r) => r.date).sort(), ['2026-01-01', '2026-01-08', '2026-01-15', '2026-01-22', '2026-01-29']);
+
+  // crash: the purchase for 5 Feb exists but the plan still points at it
+  await db.InvestmentTransaction.create({ userId: USER, holdingId, kind: 'BUY', amountPaise: 1_000, date: '2026-02-05', note: 'SIP', sipId: plan._id });
+  await db.SipPlan.findOneAndUpdate({ _id: plan._id }, { $set: { nextDate: '2026-02-05' } });
+  assert.equal(await materializeSips(db, USER, '2026-02-05'), 0, 'already there: nothing added');
+  assert.equal((await db.SipPlan.findById(plan._id)).nextDate, '2026-02-12', 'but the plan moved on');
 });

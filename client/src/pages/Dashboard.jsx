@@ -15,6 +15,8 @@
  *
  * CONNECTS TO: api.js, AuthContext (name), components CountUp / MonthBars / CategoryChip,
  *              pages/Trips.jsx and pages/Settlements.jsx (the cards link there).
+ *   - NET WORTH and SAVED THIS MONTH (Drop 4) come from GET /api/networth and GET /api/income; each is
+ *     fetched separately, so a failure in one never breaks the page.
  *   - BUDGET ALERTS: a card appears only when a budget this month is at 80% or more (or over).
  *     It comes from GET /api/budgets; like trips, a failure there never breaks the page.
  */
@@ -33,6 +35,8 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [trips, setTrips] = useState(null); // { totals } from GET /api/trips
   const [alerts, setAlerts] = useState([]); // budgets at 80%+ this month (from GET /api/budgets)
+  const [wealth, setWealth] = useState(null); // { netWorthPaise } from GET /api/networth
+  const [income, setIncome] = useState(null); // this month's picture from GET /api/income
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -42,6 +46,12 @@ export default function Dashboard() {
     api('/trips')
       .then(setTrips)
       .catch(() => {}); // trips are optional on this page: the two trip cards just stay at zero
+    api('/networth')
+      .then(setWealth)
+      .catch(() => {}); // like trips: a failure only leaves the card at zero
+    api('/income')
+      .then(setIncome)
+      .catch(() => {});
     api('/budgets')
       .then((b) => setAlerts(b.budgets.filter((x) => x.status !== 'ok')))
       .catch(() => {}); // budget warnings are a bonus: if they fail the page is unaffected
@@ -92,6 +102,22 @@ export default function Dashboard() {
           <span className="stat-label">To be settled</span>
           <span className={`stat-value ${net > 0 ? 'pos' : net < 0 ? 'neg' : ''}`}><CountUp to={Math.abs(net)} format={formatINR} /></span>
           <span className="muted small">{net > 0 ? 'Friends owe you' : net < 0 ? 'You owe friends' : totals?.tripCount ? 'All settled up' : 'Who owes whom'}</span>
+        </Link>
+        <Link to="/app/investments?tab=networth" className="card stat-card" style={{ '--tint': '#8b5cf6', color: 'inherit' }}>
+          <span className="stat-icon">◆</span>
+          <span className="stat-label">Net worth</span>
+          <span className={`stat-value ${(wealth?.netWorthPaise ?? 0) < 0 ? 'neg' : ''}`}>
+            {(wealth?.netWorthPaise ?? 0) < 0 ? '-' : ''}<CountUp to={Math.abs(wealth?.netWorthPaise ?? 0)} format={formatINR} />
+          </span>
+          <span className="muted small">{wealth && (wealth.assetsPaise > 0 || wealth.liabilitiesPaise > 0) ? 'What you own minus what you owe' : 'Add your investments'}</span>
+        </Link>
+        <Link to="/app/income" className="card stat-card" style={{ '--tint': '#14b8a6', color: 'inherit' }}>
+          <span className="stat-icon">⇩</span>
+          <span className="stat-label">Saved this month</span>
+          <span className={`stat-value ${(income?.savedPaise ?? 0) < 0 ? 'neg' : income?.totalPaise ? 'pos' : ''}`}>
+            {(income?.savedPaise ?? 0) < 0 ? '-' : ''}<CountUp to={Math.abs(income?.savedPaise ?? 0)} format={formatINR} />
+          </span>
+          <span className="muted small">{income?.savingsRate === null || income === null ? 'Add your income' : `${income.savingsRate}% of your income`}</span>
         </Link>
       </div>
 
@@ -151,7 +177,7 @@ export default function Dashboard() {
         </Link>
         <Link to="/app/investments" className="card coming-card">
           <span className="stat-icon" style={{ '--tint': '#8b5cf6' }}>↗</span>
-          <strong>Investments <span className="chip chip-amber">Soon</span></strong>
+          <strong>Investments <span className="chip chip-green">Live</span></strong>
           <span className="muted small">Track funds, stocks, FDs and gold, with goals and net worth.</span>
         </Link>
       </div>

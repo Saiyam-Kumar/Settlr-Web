@@ -1,7 +1,9 @@
 /**
  * FILE: server/src/lib/recurringRun.js
  *
- * WHAT:  materializeDue(): turns RECURRING RULES into real personal expenses ("rent" on the 1st
+ * WHAT:  materializeRules(): the shared engine that turns REPEAT RULES into real records. materializeDue()
+ *        uses it for RECURRING EXPENSES, materializeSips() for SIP plans (Drop 4).
+ *        Below, the examples talk about expenses: turns RECURRING RULES into real personal expenses ("rent" on the 1st
  *        becomes an expense dated the 1st). This is how recurring expenses "add themselves".
  *
  * WHEN IT RUNS: lazily, whenever you open something that shows your spending (the dashboard,
@@ -32,10 +34,14 @@ export const MAX_PER_RULE = 60;
 const isDuplicate = (err) => err?.code === 11000;
 
 /**
- * @returns {Promise<number>} how many expenses were created
+ * The shared engine. It works for ANY kind of "repeat rule" (recurring expenses, SIP plans...):
+ *   Rule    the model holding the rules (needs userId, active, nextDate, endDate, anchors, frequency)
+ *   create  (rule, date) => adds the real record for that day (an expense, an investment...).
+ *           It must throw a duplicate-key error (code 11000) if that day already has one.
+ * @returns {Promise<number>} how many records were created
  */
-export async function materializeDue({ RecurringExpense, PersonalExpense }, userId, today) {
-  const rules = await RecurringExpense.find({ userId, active: true, nextDate: { $lte: today } });
+export async function materializeRules({ Rule, userId, today, create }) {
+  const rules = await Rule.find({ userId, active: true, nextDate: { $lte: today } });
   let created = 0;
 
   for (const rule of rules) {
@@ -45,16 +51,9 @@ export async function materializeDue({ RecurringExpense, PersonalExpense }, user
       const pastEnd = rule.endDate && current > rule.endDate;
       if (current > today || pastEnd) break;
 
-      // 1) the expense for this day (a duplicate is fine: it means it already exists)
+      // 1) the record for this day (a duplicate is fine: it means it already exists)
       try {
-        await PersonalExpense.create({
-          userId,
-          name: rule.name,
-          amountPaise: rule.amountPaise,
-          category: rule.category,
-          date: current,
-          recurringId: rule._id,
-        });
+        await create(rule, current);
         created++;
       } catch (err) {
         if (!isDuplicate(err)) throw err;
@@ -64,7 +63,7 @@ export async function materializeDue({ RecurringExpense, PersonalExpense }, user
       //    sees nextDate already changed, gets null, and stops.
       const next = nextAfter(rule, current);
       const finished = Boolean(rule.endDate) && next > rule.endDate;
-      const moved = await RecurringExpense.findOneAndUpdate(
+      const moved = await Rule.findOneAndUpdate(
         { _id: rule._id, nextDate: current, active: true },
         { $set: { nextDate: next, lastRunDate: current, active: !finished } },
         { new: true },
@@ -76,6 +75,26 @@ export async function materializeDue({ RecurringExpense, PersonalExpense }, user
   return created;
 }
 
+/** Recurring EXPENSES: each due day becomes a personal expense. */
+export const materializeDue = ({ RecurringExpense, PersonalExpense }, userId, today) =>
+  materializeRules({
+    Rule: RecurringExpense,
+    userId,
+    today,
+    create: (rule, date) =>
+      PersonalExpense.create({ userId, name: rule.name, amountPaise: rule.amountPaise, category: rule.category, date, recurringId: rule._id }),
+  });
+
+/** SIP plans: each due day becomes a BUY on the holding (its value follows, see lib/investments.js). */
+export const materializeSips = ({ SipPlan, InvestmentTransaction }, userId, today) =>
+  materializeRules({
+    Rule: SipPlan,
+    userId,
+    today,
+    create: (rule, date) =>
+      InvestmentTransaction.create({ userId, holdingId: rule.holdingId, kind: 'BUY', amountPaise: rule.amountPaise, date, note: 'SIP', sipId: rule._id }),
+  });
+
 /** Express glue: works out the user's "today", runs the catch-up, and never breaks the request. */
 export function makeCatchUp(models, log = () => {}) {
   return async function catchUp(req) {
@@ -84,6 +103,19 @@ export function makeCatchUp(models, log = () => {}) {
       return await materializeDue(models, req.userId, req.today);
     } catch (err) {
       log(err); // a failed catch-up must not stop you from seeing your data
+      return 0;
+    }
+  };
+}
+
+/** The same glue for SIP plans (used by the investments and net worth routes). */
+export function makeSipCatchUp(models, log = () => {}) {
+  return async function sipCatchUp(req) {
+    req.today = pickToday(req.get('x-today'));
+    try {
+      return await materializeSips(models, req.userId, req.today);
+    } catch (err) {
+      log(err);
       return 0;
     }
   };

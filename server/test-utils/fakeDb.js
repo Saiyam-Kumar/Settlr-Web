@@ -46,8 +46,9 @@ let idCounter = 0;
 /** A 24-character hex id that always increases, so sorting by _id means "newest last". */
 export const newId = () => (++idCounter).toString(16).padStart(24, '0');
 
-let clock = Date.UTC(2026, 0, 1);
-const tick = () => new Date((clock += 1000)); // every write happens one second after the last
+// Timestamps use the REAL clock, like MongoDB does. (An earlier version used a made-up clock that started in
+// January; that broke code which compares a stored timestamp with new Date(), such as a holding's valueSetAt.)
+const tick = () => new Date();
 
 const sid = (x) => String(x);
 
@@ -248,6 +249,14 @@ export function createFakeDb() {
     PersonalExpense: makeModel({ unique: [['recurringId', 'date']] }), // one expense per rule per day, like the real partial index
     Budget: makeModel({ unique: [['userId', 'key']] }),
     RecurringExpense: makeModel(),
+    // Drop 4
+    Income: makeModel(),
+    Holding: makeModel(),
+    InvestmentTransaction: makeModel({ unique: [['sipId', 'date']] }), // one purchase per SIP per day, like the real partial index
+    SipPlan: makeModel(),
+    Goal: makeModel(),
+    Liability: makeModel(),
+    NetWorthSnapshot: makeModel({ unique: [['userId', 'month']] }),
   };
   /** Create a user and return it. Its id is what goes into the login token. `extra` adds fields such as passwordHash. */
   db.addUser = async (name, email = `${name.toLowerCase().replace(/\W+/g, '')}@example.com`, extra = {}) => db.User.create({ name, email, ...extra });
@@ -258,7 +267,7 @@ export function createFakeDb() {
 /**
  * Express app = the REAL routers + the real JSON/cookie/error middleware, backed by `db`.
  *   createTestApp(db)   only the trips router (Drop 2 tests)
- *   createApiApp(db)    trips + budgets + recurring + analytics + account (Drop 3 tests)
+ *   createApiApp(db)    everything: trips, budgets, recurring, analytics, account, income, investments, goals, net worth
  */
 async function buildApp(db, which) {
   setTestEnv();
@@ -285,7 +294,19 @@ async function buildApp(db, which) {
     app.use('/api/budgets', createBudgetsRouter(db));
     app.use('/api/recurring', createRecurringRouter(db));
     app.use('/api/analytics', createAnalyticsRouter(db));
-    app.use('/api/account', createAccountRouter({ ...db, TripSettlement: db.TripSettlement }));
+    app.use('/api/account', createAccountRouter(db));
+  }
+  if (which.includes('drop4')) {
+    const [{ createIncomeRouter }, { createInvestmentsRouter }, { createGoalsRouter }, { createNetWorthRouter }] = await Promise.all([
+      import('../src/routes/income.js'),
+      import('../src/routes/investments.js'),
+      import('../src/routes/goals.js'),
+      import('../src/routes/networth.js'),
+    ]);
+    app.use('/api/income', createIncomeRouter(db));
+    app.use('/api/investments', createInvestmentsRouter(db));
+    app.use('/api/goals', createGoalsRouter(db));
+    app.use('/api/networth', createNetWorthRouter(db));
   }
   app.use(notFound);
   app.use(errorHandler);
@@ -293,7 +314,7 @@ async function buildApp(db, which) {
 }
 
 export const createTestApp = (db) => buildApp(db, ['trips']);
-export const createApiApp = (db) => buildApp(db, ['trips', 'drop3']);
+export const createApiApp = (db) => buildApp(db, ['trips', 'drop3', 'drop4']);
 
 export const cookieFor = (userId) => `token=${jwt.sign({ sub: String(userId) }, TEST_SECRET)}`;
 

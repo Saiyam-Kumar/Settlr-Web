@@ -1,0 +1,91 @@
+/* =====================================================================
+   FILE: client/src/wealth.css
+
+   WHAT:  Styles for Drop 4: Income, Investments (portfolio, goals, net worth) and a single holding.
+          Built on the tokens in styles.css, so light and dark themes work with no extra code.
+   COLOURS: green = up / owed to you / on track, red = down / over. Same meaning everywhere.
+   NAMING: class names here do not reuse names from landing.css (which is global too): see the note
+           in budgets.css about the .donut collision.
+   ===================================================================== */
+
+/* ---------- shared ---------- */
+.gain-pill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--chip); color: var(--muted); }
+.gain-pill.pos { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.gain-pill.neg { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.disclaimer { font-size: 12px; line-height: 1.6; color: var(--muted); padding: 12px 16px; border-radius: 14px; background: var(--chip); }
+.type-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+.stale-note { color: var(--amber); font-weight: 600; }
+.panel-stack { display: grid; gap: 16px; }
+.ring-wrap.narrow { grid-template-columns: 180px minmax(0, 1fr); }
+
+/* ---------- income ---------- */
+.pair-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.pair-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.dot.income, .pair-bar.income { background: var(--green); }
+.dot.spent, .pair-bar.spent { background: var(--primary); }
+.pair-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; height: 190px; align-items: end; }
+.pair-col { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; justify-items: center; }
+.pair-pair { display: flex; align-items: flex-end; gap: 4px; height: 100%; width: 100%; justify-content: center; }
+.pair-bar { width: min(22px, 40%); border-radius: 6px 6px 0 0; min-height: 2px; transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.income-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.income-row:last-child { border-bottom: 0; }
+.income-main { flex: 1 1 200px; min-width: 0; display: grid; gap: 4px; }
+.income-amount { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+/* ---------- investments: portfolio ---------- */
+.holding-list { display: grid; gap: 12px; }
+.holding-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; color: var(--ink); transition: transform 0.2s, border-color 0.2s; }
+.holding-card:hover { transform: translateY(-2px); text-decoration: none; border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.holding-name { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.holding-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.holding-right { text-align: right; display: grid; gap: 4px; justify-items: end; }
+.holding-right strong { font-size: 18px; letter-spacing: -0.02em; }
+.legend-row .pct { white-space: nowrap; }
+
+/* ---------- one holding ---------- */
+.fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.fig-card { display: grid; gap: 4px; }
+.fig-card strong { font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tx-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tx-row:last-child { border-bottom: 0; }
+.tx-main { flex: 1 1 180px; min-width: 0; display: grid; gap: 4px; }
+.tx-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tx-amount.in { color: var(--green); }
+.tx-amount.out { color: var(--red); }
+.hint { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* ---------- goals ---------- */
+.goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.goal-card { display: grid; gap: 12px; }
+.goal-card.done { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+.goal-card.late { border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.goal-head h3 { font-size: 17px; overflow-wrap: anywhere; }
+.goal-numbers { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.goal-numbers strong { font-size: 20px; letter-spacing: -0.02em; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pick-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--field-line); background: var(--field); cursor: pointer; font-size: 14px; }
+.pick-row:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.pick-row input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; flex: none; }
+.pick-row .grow { flex: 1; min-width: 0; }
+.pick-list { display: grid; gap: 8px; max-height: 50vh; overflow: auto; }
+
+/* ---------- net worth ---------- */
+.networth-hero { display: grid; gap: 6px; }
+.networth-hero .big { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.nw-split { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 6px; }
+.nw-split > div { display: grid; gap: 2px; }
+.line-chart { width: 100%; height: auto; display: block; }
+.line-chart .axis-text { font-size: 11px; fill: var(--muted); }
+.liab-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.liab-row:last-child { border-bottom: 0; }
+
+/* ---------- phones ---------- */
+@media (max-width: 560px) {
+  .holding-card { grid-template-columns: minmax(0, 1fr); }
+  .holding-right { text-align: left; justify-items: start; }
+  .ring-wrap.narrow { grid-template-columns: minmax(0, 1fr); }
+  .networth-hero .big { font-size: 30px; }
+  .pair-bars { height: 160px; gap: 6px; }
+  .goal-grid { grid-template-columns: minmax(0, 1fr); }
+}

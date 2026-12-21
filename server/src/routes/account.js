@@ -6,7 +6,8 @@
  *   GET   /           your profile, and whether you sign in with a password / Google
  *   PATCH /profile    change your name.                  body { name }
  *   POST  /password   change your password.             body { currentPassword, newPassword }
- *   GET   /export     download ALL your data as one JSON file (a backup)
+ *   GET   /export     download ALL your data as one JSON file (a backup: expenses, budgets, trips,
+ *                     income, investments, goals and liabilities)
  *
  * SECURITY NOTES:
  *   - Your email cannot be changed here, and the body is rebuilt from the schema, so nothing
@@ -33,6 +34,12 @@ import { passwordSchema, profileSchema } from '../lib/budgetSchemas.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { Budget as RealBudget } from '../models/Budget.js';
+import { Goal as RealGoal } from '../models/Goal.js';
+import { Holding as RealHolding } from '../models/Holding.js';
+import { Income as RealIncome } from '../models/Income.js';
+import { InvestmentTransaction as RealInvestmentTransaction } from '../models/InvestmentTransaction.js';
+import { Liability as RealLiability } from '../models/Liability.js';
+import { SipPlan as RealSipPlan } from '../models/SipPlan.js';
 import { PersonalExpense as RealPersonal } from '../models/PersonalExpense.js';
 import { RecurringExpense as RealRecurring } from '../models/RecurringExpense.js';
 import { Trip as RealTrip } from '../models/Trip.js';
@@ -47,7 +54,7 @@ const day = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d 
 
 const publicUser = (u) => ({ id: sid(u._id), name: u.name, email: u.email, avatar: u.avatar ?? null, theme: u.theme ?? 'light' });
 
-export function createAccountRouter({ User, PersonalExpense, Budget, RecurringExpense, Trip, TripExpense, TripSettlement }) {
+export function createAccountRouter({ User, PersonalExpense, Budget, RecurringExpense, Trip, TripExpense, TripSettlement, Income, Holding, InvestmentTransaction, SipPlan, Goal, Liability }) {
   const router = Router();
   router.use(requireAuth);
 
@@ -96,11 +103,17 @@ export function createAccountRouter({ User, PersonalExpense, Budget, RecurringEx
     const user = await me(req);
     const userId = req.userId;
 
-    const [personal, budgets, rules, trips] = await Promise.all([
+    const [personal, budgets, rules, trips, incomeRows, holdings, investTxs, sips, goals, liabilities] = await Promise.all([
       PersonalExpense.find({ userId }).sort({ date: -1, _id: -1 }).limit(EXPORT_LIMIT),
       Budget.find({ userId }),
       RecurringExpense.find({ userId }),
       Trip.find({ 'members.userId': userId }).limit(MAX_TRIPS_EXPORTED),
+      Income.find({ userId }).sort({ date: -1, _id: -1 }).limit(EXPORT_LIMIT),
+      Holding.find({ userId }),
+      InvestmentTransaction.find({ userId }).sort({ date: -1, _id: -1 }),
+      SipPlan.find({ userId }),
+      Goal.find({ userId }),
+      Liability.find({ userId }),
     ]);
 
     const tripIds = trips.map((t) => sid(t._id));
@@ -135,6 +148,18 @@ export function createAccountRouter({ User, PersonalExpense, Budget, RecurringEx
       budgets: budgets.map((b) => ({ key: b.key, limitPaise: b.limitPaise })),
       recurringExpenses: rules.map((r) => ({ name: r.name, amountPaise: r.amountPaise, category: r.category, frequency: r.frequency, startDate: r.startDate, endDate: r.endDate ?? null, nextDate: r.nextDate, active: r.active })),
       trips: tripsOut,
+      income: incomeRows.map((i) => ({ date: i.date, source: i.source, amountPaise: i.amountPaise, category: i.category })),
+      investments: holdings.map((h) => ({
+        name: h.name,
+        type: h.type,
+        valuePaise: h.valuePaise,
+        valueDate: h.valueDate,
+        goal: h.goalId ? goals.find((g) => sid(g._id) === sid(h.goalId))?.name ?? null : null,
+        transactions: investTxs.filter((t) => sid(t.holdingId) === sid(h._id)).map((t) => ({ date: t.date, kind: t.kind, amountPaise: t.amountPaise, note: t.note ?? null, fromSip: Boolean(t.sipId) })),
+        sipPlans: sips.filter((p) => sid(p.holdingId) === sid(h._id)).map((p) => ({ amountPaise: p.amountPaise, frequency: p.frequency, startDate: p.startDate, endDate: p.endDate ?? null, nextDate: p.nextDate, active: p.active })),
+      })),
+      goals: goals.map((g) => ({ name: g.name, targetPaise: g.targetPaise, targetDate: g.targetDate ?? null })),
+      liabilities: liabilities.map((l) => ({ name: l.name, type: l.type, outstandingPaise: l.outstandingPaise })),
     };
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -153,4 +178,10 @@ export default createAccountRouter({
   Trip: RealTrip,
   TripExpense: RealTripExpense,
   TripSettlement: RealTripSettlement,
+  Income: RealIncome,
+  Holding: RealHolding,
+  InvestmentTransaction: RealInvestmentTransaction,
+  SipPlan: RealSipPlan,
+  Goal: RealGoal,
+  Liability: RealLiability,
 });

@@ -14,7 +14,8 @@
  *     user wanted (state.from), so after login they land there.
  *   - The /app route wraps its children in AppLayout (the sidebar). Children are drawn in
  *     AppLayout's <Outlet />. The "index" route is the page shown at exactly /app.
- *   - Pages not built yet use <ComingSoon />; swap one line when a feature is ready.
+ *   - A page not built yet can use <ComingSoon /> (pages/ComingSoon.jsx); every page is live as of Drop 4.
+ *   - Drop 4: /app/income, /app/investments (tabs: portfolio, goals, net worth), /app/investments/:id.
  *   - Trips (Drop 2) are live: /app/trips (list), /app/trips/:id (one trip), /app/settlements.
  *   - The sign-in redirect remembers the query string too (location.search), so an invite link
  *     like /app/trips?join=K7MPX2QA still opens the join dialog after you log in.
@@ -24,8 +25,10 @@ import { useAuth } from './auth/AuthContext.jsx';
 import AppLayout from './layout/AppLayout.jsx';
 import Analytics from './pages/Analytics.jsx';
 import Budgets from './pages/Budgets.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import HoldingDetail from './pages/HoldingDetail.jsx';
+import Income from './pages/Income.jsx';
+import Investments from './pages/Investments.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import PersonalExpenses from './pages/PersonalExpenses.jsx';
@@ -36,6 +39,7 @@ import TripDetail from './pages/TripDetail.jsx';
 import Trips from './pages/Trips.jsx';
 import './trips.css';
 import './budgets.css';
+import './wealth.css';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -68,22 +72,9 @@ export default function App() {
         <Route path="trips/:id" element={<TripDetail />} />
         <Route path="settlements" element={<Settlements />} />
         <Route path="budgets" element={<Budgets />} />
-        <Route
-          path="investments"
-          element={
-            <ComingSoon
-              title="Investments"
-              icon="↗"
-              text="See all your investments in one place."
-              points={[
-                'Record funds, stocks, FDs, gold and more',
-                'Track what you invested and what it is worth now',
-                'Gains and losses, SIPs, goals and net worth',
-                'Settlr tracks your investments; it does not give financial advice',
-              ]}
-            />
-          }
-        />
+        <Route path="income" element={<Income />} />
+        <Route path="investments" element={<Investments />} />
+        <Route path="investments/:id" element={<HoldingDetail />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="settings" element={<Settings />} />
       </Route>

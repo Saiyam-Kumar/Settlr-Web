@@ -37,7 +37,7 @@ const FEATURES = [
   { icon: '⇄', title: 'Smart settle-up', status: 'Live', text: 'Settlr finds the fewest payments that clear everyone. 10 people never need more than 9 transfers.' },
   { icon: '₹', title: 'Personal expenses', status: 'Live', text: 'Add, search, filter and export what you spend. Deleted something by mistake? Undo it.' },
   { icon: '◎', title: 'Budgets and recurring', status: 'Live', text: 'Monthly limits per category with warnings at 80%, and bills that add themselves, like rent and subscriptions.' },
-  { icon: '↗', title: 'Investments and net worth', status: 'Soon', text: 'Track funds, stocks, FDs and gold in one place, with gains, goals and your net worth over time.' },
+  { icon: '↗', title: 'Investments and net worth', status: 'Live', text: 'Track funds, stocks, FDs and gold in one place, with gains, goals and your net worth over time.' },
 ];
 
 const STEPS = [
@@ -208,7 +208,7 @@ export default function Landing() {
         <section className="l-section" id="investing">
           <div className="l-container l-invest">
             <div className="reveal">
-              <div className="l-eyebrow">Coming soon</div>
+              <div className="l-eyebrow">Investments</div>
               <h2 className="l-h2">See all your investments in one view</h2>
               <p className="l-lead">Know where your money is working for you: mutual funds, stocks, fixed deposits and gold, side by side.</p>
               <ul className="l-bullets">
