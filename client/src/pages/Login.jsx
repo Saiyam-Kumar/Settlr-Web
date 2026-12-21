@@ -16,7 +16,7 @@
  *          explains what to add. Nothing breaks either way.
  */
 import { useCallback, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import GoogleButton from '../components/GoogleButton.jsx';
 import Logo from '../components/Logo.jsx';
@@ -121,8 +121,7 @@ function TripPreview() {
 export default function Login() {
   const { user, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const from = location.state?.from || '/app'; // where to go after login: the page they wanted, or the dashboard
+  const from = '/'; // after login we always go to the landing page
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
