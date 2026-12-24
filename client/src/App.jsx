@@ -31,6 +31,8 @@ import Income from './pages/Income.jsx';
 import Investments from './pages/Investments.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
+import Privacy from './pages/Privacy.jsx';
+import Terms from './pages/Terms.jsx';
 import PersonalExpenses from './pages/PersonalExpenses.jsx';
 import Register from './pages/Register.jsx';
 import Settings from './pages/Settings.jsx';
@@ -56,6 +58,8 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+<Route path="/privacy" element={<Privacy />} />
+<Route path="/terms" element={<Terms />} />
 
       {/* Private pages: guarded, and drawn inside the sidebar layout */}
       <Route
