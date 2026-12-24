@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-RENDER-APP.onrender.com/api/:path*"
+      "destination": "https://settlr-web-9mok.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
