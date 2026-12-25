@@ -14,7 +14,7 @@ Track your spending, split trip bills with friends and see exactly who owes whom
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
 
-[Features](#-features) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [API](#-api-overview) · [Deployment](#-deployment)
+[Features](#-features) · [Screenshots](#-screenshots) · [Mobile app](#-get-settlr-on-your-phone) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [API](#-api-overview) · [Deployment](#-deployment)
 
 <img src="docs/screenshots/01-landing.png" alt="Settlr landing page" width="100%">
 
@@ -26,7 +26,7 @@ Track your spending, split trip bills with friends and see exactly who owes whom
 
 | | Feature | What you get |
 |---|---|---|
-| ✈️ | **Trips with friends** | Invite by code or link, add friends by name, see live balances |
+| ✈️ | **Trips with friends** | Invite by code or link, add friends by name, see live balances. New members join earlier equal and share splits |
 | ⚖️ | **Four ways to split** | Equally, exact amounts, percentage or shares |
 | 🤝 | **Smart settle-up** | At most n − 1 payments to clear a group of n |
 | 🧾 | **Personal expenses** | Search, filter, undo a delete, export to CSV |
@@ -155,6 +155,36 @@ Vite forwards `/api` requests to the server, so no extra setup is needed.
 cd server
 npm test
 ```
+
+## 📱 Get Settlr on your phone
+
+Settlr is a Progressive Web App (PWA), so you can install it straight from the browser. No App Store or Play Store needed.
+
+**Website:** https://settlrspace.vercel.app
+
+### Android (Chrome)
+
+1. Open the website in **Chrome**.
+2. Tap the **⋮** menu in the top-right corner.
+3. Tap **Install app** or **Add to Home screen**.
+4. Confirm with **Install**.
+
+### iPhone and iPad (Safari)
+
+1. Open the website in **Safari**.
+2. Tap the **Share** button.
+3. Scroll down and tap **Add to Home Screen**.
+4. Tap **Add**.
+
+Settlr now appears on your home screen and opens full screen like any other app.
+
+### What you get on phones
+
+- Bottom tabs for Home, Expenses, Income and Trips
+- A **More** menu for settlements, budgets, investments, analytics and settings
+- Updates arrive when you reopen the app
+
+> An internet connection is needed to sign in and to see or change your data.
 
 ## 🔌 API overview
 
