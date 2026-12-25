@@ -2,7 +2,8 @@
  * FILE: client/src/layout/AppLayout.jsx   (UPDATED Drop 4: every page is live, so no "Soon" tags; Income added)
  *
  * WHAT:  The frame around every signed-in page: the sidebar (logo, menu, your name, theme
- *        switch, sign out) and the page area. On phones the sidebar becomes a slide-out menu.
+ *        switch, sign out) and the page area. On phones there is a bottom tab bar, and "More"
+ *        opens the sidebar as a sheet.
  *
  * HOW IT'S BUILT:
  *   - NAV is an array of links; .map() draws them. `soon: true` shows a small "Soon" tag.
@@ -12,7 +13,7 @@
  *   - The signed-in app now lives under /app, so the public landing page can own "/".
  */
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import { applyTheme, getTheme } from '../theme.js';
@@ -29,7 +30,12 @@ const NAV = [
   { to: '/app/settings', label: 'Settings', icon: '⚙' },
 ];
 
+// Phones: these four get their own bottom tab; everything else sits under "More"
+const TABS = NAV.slice(0, 4).map((item, i) => ({ ...item, short: ['Home', 'Expenses', 'Income', 'Trips'][i] }));
+
 export default function AppLayout() {
+  const { pathname } = useLocation();
+  const inMore = NAV.slice(4).some((item) => pathname.startsWith(item.to));
   const { user, logout } = useAuth();
   const [theme, setTheme] = useState(getTheme);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,7 +55,6 @@ export default function AppLayout() {
     <div className="shell">
       {/* Top bar: only visible on phones */}
       <header className="topbar">
-        <button className="icon-btn" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu">☰</button>
         <Logo size={32} />
         <strong>Settlr</strong>
       </header>
@@ -101,6 +106,21 @@ export default function AppLayout() {
           </div>
         </div>
       </aside>
+
+      {/* Phones only: dimmed backdrop behind the "More" sheet, and the bottom tab bar */}
+      {menuOpen && <div className="sheet-backdrop" onClick={() => setMenuOpen(false)} />}
+      <nav className="tabbar" aria-label="Main">
+        {TABS.map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.end} className="tab" onClick={() => setMenuOpen(false)}>
+            <span>{item.icon}</span>
+            {item.short}
+          </NavLink>
+        ))}
+        <button className={`tab ${menuOpen || inMore ? 'active' : ''}`} onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen}>
+          <span>⋯</span>
+          More
+        </button>
+      </nav>
 
       <main className="page">
         <Outlet />

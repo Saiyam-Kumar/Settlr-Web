@@ -275,3 +275,22 @@
   .l-list { top: 50%; width: 260px; }
   .l-split, .l-badge3d { display: none; }
 }
+
+/* ---------- Phones: a short, app-like home screen (no 3D, only the essentials) ---------- */
+@media (max-width: 600px) {
+  .l-hero .scene, .l-trust, .l-theme, .l-badge, a[href="#splitter"].l-btn-lg,
+  .landing main > section:not(.l-hero):not(#features), .l-footer,
+  #features .l-eyebrow, #features .l-h2, #features .l-lead,
+  .l-feature p, .l-feature .chip, .l-feature[href="#splitter"] { display: none !important; }
+  .l-hero { padding: 24px 0 16px !important; min-height: 0 !important; }
+  .l-h1 { font-size: 32px !important; }
+  .l-sub { font-size: 14px !important; margin: 10px 0 16px !important; }
+  .l-cta { margin: 0 !important; }
+  .l-cta > * { flex: 1; justify-content: center; }
+  #features { padding: 0 0 24px !important; }
+  .l-grid-3 { grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin-top: 0 !important; }
+  .l-feature { padding: 14px !important; gap: 8px; transform: none !important; }
+  .l-feature:last-child { grid-column: 1 / -1; }
+  .l-feature h3 { font-size: 13.5px; }
+  .l-icon { width: 38px; height: 38px; font-size: 17px; transform: none; }
+}
