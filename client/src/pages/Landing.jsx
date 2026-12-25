@@ -12,8 +12,8 @@
  *     scrolls into view (see hooks/useReveal.js).
  *   - <Tilt> is a small helper that tilts a card in 3D toward the mouse (CSS variables
  *     --tx / --ty, used by the ".tilt" class in landing.css).
- *   - useAuth(): if you are already signed in, the buttons say "Open app" instead of
- *     "Get started".
+ *   - useAuth(): if you are already signed in, "Open Settlr" goes to /app, otherwise
+ *     it goes to /register.
  *   - Honest labels: a card says "Live" if you can use it today and "Soon" if it is still
  *     being built. The investments section uses SAMPLE data and says so.
  *
@@ -89,7 +89,7 @@ export default function Landing() {
   const primary = user ? (
     <Link className="btn-primary btn-link l-btn-lg" to="/app">Open Settlr</Link>
   ) : (
-    <Link className="btn-primary btn-link l-btn-lg" to="/register">Get started free</Link>
+    <Link className="btn-primary btn-link l-btn-lg" to="/register">Open Settlr</Link>
   );
 
   return (
@@ -109,11 +109,11 @@ export default function Landing() {
               {theme === 'dark' ? '☀' : '☾'}
             </button>
             {user ? (
-              <Link className="btn-primary btn-link" to="/app">Open app</Link>
+              <Link className="btn-primary btn-link" to="/app">Open Settlr</Link>
             ) : (
               <>
                 <Link className="btn-secondary btn-link" to="/login">Sign in</Link>
-                <Link className="btn-primary btn-link" to="/register">Get started</Link>
+                <Link className="btn-primary btn-link" to="/register">Open Settlr</Link>
               </>
             )}
           </div>
@@ -266,7 +266,7 @@ export default function Landing() {
               <h2>Ready to split smarter?</h2>
               <p>Create your free account and start tracking in under a minute.</p>
               <Link className="btn-light btn-link l-btn-lg" style={{ display: 'inline-flex' }} to={user ? '/app' : '/register'}>
-                {user ? 'Open Settlr' : 'Get started free'}
+                Open Settlr
               </Link>
             </div>
           </div>

@@ -26,7 +26,7 @@ export default function Login() {
   const { user, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from || '/'; // go back to the page you clicked, else the landing page
+  const from = location.state?.from || '/app'; // go back to the page you clicked, else the dashboard
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

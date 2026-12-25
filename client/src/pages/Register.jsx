@@ -6,7 +6,7 @@
  * WHAT CHANGED: only the look. It no longer uses AuthLayout; it shares BrandPanel and
  *   GoogleSignIn with Login (components/AuthShowcase.jsx) and the styles in ../login.css.
  *   The logic is the same as before: register(), loginWithGoogle(), per-field server errors,
- *   and a redirect to the landing page (/) after success.
+ *   and a redirect to the app (/app) after success.
  *
  * CONNECTS TO: AuthContext.register -> POST /api/auth/register (server/routes/auth.js).
  */
@@ -43,7 +43,7 @@ export default function Register() {
       setError('');
       try {
         await loginWithGoogle(credential);
-        navigate('/', { replace: true });
+        navigate('/app', { replace: true });
       } catch (e) {
         setError(e.message);
       }
@@ -51,7 +51,7 @@ export default function Register() {
     [loginWithGoogle, navigate],
   );
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/app" replace />;
 
   async function submit(e) {
     e.preventDefault();
@@ -60,7 +60,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register(name, email, password);
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     } catch (err) {
       setError(err.message);
       setFields(err.fields || {});

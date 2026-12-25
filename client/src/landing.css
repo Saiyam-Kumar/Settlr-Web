@@ -257,5 +257,6 @@
   .l-list { width: 230px; }
   .l-chart { display: none; }
   .l-grid-4 { grid-template-columns: 1fr; }
-  .l-actions .btn-secondary { display: none; }
+  .l-actions { gap: 6px; }
+  .l-actions .btn-link { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 }
