@@ -39,6 +39,7 @@ import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 import { AppError } from '../lib/errors.js';
 import { tripReportCsv } from '../lib/csv.js';
+import { includeMemberInExpenses } from '../lib/includeMember.js';
 import { generateInviteCode } from '../lib/inviteCode.js';
 import { summarizeTrip } from '../lib/tripBalances.js';
 import { buildExpenseShares } from '../lib/tripExpense.js';
@@ -256,6 +257,8 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
       trip.members.push({ name: uniqueName(trip, user.name), userId: req.userId });
     }
     await trip.save();
+    // A brand new member joins the earlier expenses too (a claimed name is already in them)
+    if (!req.body.claimMemberId) await includeMemberInExpenses(TripExpense, trip._id, sid(trip.members.at(-1)._id));
     res.json({ trip: { id: sid(trip._id), name: trip.name } });
   });
 
@@ -296,6 +299,7 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
     if (nameTaken(trip, req.body.name)) throw new AppError(409, 'Someone with that name is already in this trip.', { name: ['Name already used'] });
     trip.members.push({ name: req.body.name }); // no userId: a friend without an account (yet)
     await trip.save();
+    await includeMemberInExpenses(TripExpense, trip._id, sid(trip.members.at(-1)._id));
     res.status(201).json(await tripPayload(trip, req.userId));
   });
 
