@@ -157,7 +157,7 @@
 .l-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 44px; }
 .tilt { transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform 0.18s ease-out, border-color 0.2s; transform-style: preserve-3d; will-change: transform; }
 .tilt:hover { border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
-.l-feature { padding: 26px; display: grid; gap: 10px; align-content: start; }
+.l-feature { color: inherit; text-decoration: none; cursor: pointer; padding: 26px; display: grid; gap: 10px; align-content: start; }
 .l-feature h3 { font-size: 17px; letter-spacing: -0.01em; }
 .l-feature p { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
 .l-icon { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-size: 21px; color: #fff; background: var(--grad); box-shadow: 0 14px 26px -12px rgba(79, 70, 229, 0.8); transform: translateZ(30px); }

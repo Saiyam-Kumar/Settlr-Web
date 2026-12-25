@@ -32,12 +32,12 @@ import { applyTheme, getTheme } from '../theme.js';
 import '../landing.css';
 
 const FEATURES = [
-  { icon: '✈', title: 'Trips with friends', status: 'Live', text: 'Create a trip, share an invite code, and everyone adds what they paid. Everyone sees the same balances.' },
-  { icon: '⚖', title: 'Four ways to split', status: 'Demo below', text: 'Equally, by exact amounts, by percentage or by shares. Always adding up to the exact paisa.' },
-  { icon: '⇄', title: 'Smart settle-up', status: 'Live', text: 'Settlr finds the fewest payments that clear everyone. 10 people never need more than 9 transfers.' },
-  { icon: '₹', title: 'Personal expenses', status: 'Live', text: 'Add, search, filter and export what you spend. Deleted something by mistake? Undo it.' },
-  { icon: '◎', title: 'Budgets and recurring', status: 'Live', text: 'Monthly limits per category with warnings at 80%, and bills that add themselves, like rent and subscriptions.' },
-  { icon: '↗', title: 'Investments and net worth', status: 'Live', text: 'Track funds, stocks, FDs and gold in one place, with gains, goals and your net worth over time.' },
+  { icon: '✈', title: 'Trips with friends', to: '/app/trips', status: 'Live', text: 'Create a trip, share an invite code, and everyone adds what they paid. Everyone sees the same balances.' },
+  { icon: '⚖', title: 'Four ways to split', to: '#splitter', status: 'Demo below', text: 'Equally, by exact amounts, by percentage or by shares. Always adding up to the exact paisa.' },
+  { icon: '⇄', title: 'Smart settle-up', to: '/app/settlements', status: 'Live', text: 'Settlr finds the fewest payments that clear everyone. 10 people never need more than 9 transfers.' },
+  { icon: '₹', title: 'Personal expenses', to: '/app/personal', status: 'Live', text: 'Add, search, filter and export what you spend. Deleted something by mistake? Undo it.' },
+  { icon: '◎', title: 'Budgets and recurring', to: '/app/budgets', status: 'Live', text: 'Monthly limits per category with warnings at 80%, and bills that add themselves, like rent and subscriptions.' },
+  { icon: '↗', title: 'Investments and net worth', to: '/app/investments', status: 'Live', text: 'Track funds, stocks, FDs and gold in one place, with gains, goals and your net worth over time.' },
 ];
 
 const STEPS = [
@@ -53,8 +53,8 @@ const SECURITY = [
   { title: 'Exact money maths', text: 'Amounts are whole paise. No rounding errors, ever.' },
 ];
 
-/** A card that tilts in 3D toward the mouse. */
-function Tilt({ className = '', children }) {
+/** A clickable card that tilts in 3D toward the mouse. */
+function Tilt({ to, className = '', children }) {
   const ref = useRef(null);
   function move(e) {
     const el = ref.current;
@@ -68,10 +68,12 @@ function Tilt({ className = '', children }) {
     ref.current.style.setProperty('--ty', '0deg');
     ref.current.style.setProperty('--tx', '0deg');
   }
-  return (
-    <div ref={ref} className={`card tilt ${className}`} onPointerMove={move} onPointerLeave={leave}>
-      {children}
-    </div>
+  const props = { ref, className: `card tilt ${className}`, onPointerMove: move, onPointerLeave: leave };
+  // "#..." scrolls down this page; anything else is a route in the app
+  return to.startsWith('#') ? (
+    <a href={to} {...props}>{children}</a>
+  ) : (
+    <Link to={to} {...props}>{children}</Link>
   );
 }
 
@@ -163,7 +165,7 @@ export default function Landing() {
             <p className="l-lead reveal">From your daily spending to a weekend in Goa with friends, Settlr keeps it organised and fair.</p>
             <div className="l-grid-3" style={{ textAlign: 'left' }}>
               {FEATURES.map((f, i) => (
-                <Tilt className={`l-feature reveal d${i % 3}`} key={f.title}>
+                <Tilt className={`l-feature reveal d${i % 3}`} key={f.title} to={f.to}>
                   <span className="l-icon">{f.icon}</span>
                   <div className="l-tagrow">
                     <h3>{f.title}</h3>
