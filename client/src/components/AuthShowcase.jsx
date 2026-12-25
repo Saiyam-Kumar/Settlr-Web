@@ -64,9 +64,9 @@ function GoogleLogo() {
 /* The product preview: a sample trip, clearly labelled as sample data */
 function TripPreview() {
   const rows = [
-    { name: 'Riya', tone: 'a', paid: '₹22,350', net: '+₹6,350', up: true },
-    { name: 'Aman', tone: 'b', paid: '₹12,850', net: '−₹3,150', up: false },
-    { name: 'Kabir', tone: 'c', paid: '₹12,800', net: '−₹3,200', up: false },
+    { name: 'Saiyam', tone: 'a', paid: '₹22,350', net: '+₹6,350', up: true },
+    { name: 'Stuti', tone: 'b', paid: '₹12,850', net: '−₹3,150', up: false },
+    { name: 'Krish', tone: 'c', paid: '₹12,800', net: '−₹3,200', up: false },
   ];
   return (
     <div className="lx-preview" aria-hidden="true">
