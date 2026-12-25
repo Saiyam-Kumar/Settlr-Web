@@ -164,9 +164,8 @@ test('9. a recorded payment can exceed what is owed (balances just flip sign)', 
 
 test('10. who can be removed: only people with no history, and never the owner', async () => {
   let t = await trip();
-  assert.equal(t.members.find((m) => m.name === 'Kabir').canRemove, false, 'Kabir has expenses');
+  assert.equal(t.members.find((m) => m.name === 'Kabir').canRemove, true, 'the owner can remove anyone');
   assert.equal(t.members.find((m) => m.name === 'Asha').canRemove, false, 'the owner stays');
-  assert.equal((await as(asha).delete(`/api/trips/${tripId}/members/${id.Kabir}`)).status, 409);
 
   t = (await as(asha).post(`/api/trips/${tripId}/members`).send({ name: 'Zoya' })).body;
   const zoya = t.members.find((m) => m.name === 'Zoya');

@@ -107,21 +107,10 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
     const { expenses, settlements } = await loadActivity(trip);
     const summary = summarizeTrip({ members: memberList(trip), expenses, settlements });
 
-    // Members who already appear anywhere cannot be removed
-    const active = new Set();
-    expenses.forEach((e) => {
-      active.add(sid(e.payerMemberId));
-      e.shares.forEach((s) => active.add(sid(s.memberId)));
-    });
-    settlements.forEach((s) => {
-      active.add(sid(s.fromMemberId));
-      active.add(sid(s.toMemberId));
-    });
-
     const owner = isOwner(trip, userId);
     const mine = memberOf(trip, userId);
     return {
-      trip: { id: sid(trip._id), name: trip.name, inviteCode: trip.inviteCode, isOwner: owner, me: mine ? sid(mine._id) : null },
+      trip: { id: sid(trip._id), name: trip.name, inviteCode: trip.inviteCode, isOwner: owner, me: mine ? sid(mine._id) : null, settled: summary.balances.every((b) => b.paise === 0) },
       members: trip.members.map((m) => {
         const isTheOwner = Boolean(m.userId) && sid(m.userId) === sid(trip.ownerId);
         return {
@@ -130,7 +119,8 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
           linked: Boolean(m.userId),
           isYou: Boolean(m.userId) && sid(m.userId) === sid(userId),
           isOwner: isTheOwner,
-          canRemove: owner && !isTheOwner && !active.has(sid(m._id)),
+          left: Boolean(m.left),
+          canRemove: owner && !isTheOwner && !m.left,
         };
       }),
       expenses: expenses.map((e) => ({
@@ -203,7 +193,7 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
         id: sid(trip._id),
         name: trip.name,
         isOwner: isOwner(trip, req.userId),
-        memberCount: trip.members.length,
+        memberCount: trip.members.filter((m) => !m.left).length,
         members: memberList(trip).slice(0, 8),
         expenseCount: tripExpenses.length,
         totalPaise: summary.totalPaise,
@@ -238,7 +228,7 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
       memberCount: trip.members.length,
       alreadyMember: Boolean(memberOf(trip, req.userId)),
       // names a friend added for people without accounts: the joiner may "claim" one of them
-      unclaimed: trip.members.filter((m) => !m.userId).map((m) => ({ id: sid(m._id), name: m.name })),
+      unclaimed: trip.members.filter((m) => !m.userId && !m.left).map((m) => ({ id: sid(m._id), name: m.name })),
     });
   });
 
@@ -248,9 +238,13 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
     if (memberOf(trip, req.userId)) return res.json({ trip: { id: sid(trip._id), name: trip.name }, alreadyMember: true });
     if (trip.members.length >= MAX_MEMBERS && !req.body.claimMemberId) throw new AppError(409, 'This trip is full.');
 
-    if (req.body.claimMemberId) {
+    const former = trip.members.find((m) => m.left && m.formerUserId && sid(m.formerUserId) === sid(req.userId));
+    if (former) {
+      former.userId = req.userId; // coming back: same member, same history
+      former.left = false;
+    } else if (req.body.claimMemberId) {
       const target = trip.members.id(req.body.claimMemberId);
-      if (!target || target.userId) throw new AppError(400, 'That person has already joined.');
+      if (!target || target.userId || target.left) throw new AppError(400, 'That person has already joined.');
       target.userId = req.userId; // this account now IS that member, keeping all their past expenses
     } else {
       const user = await User.findById(req.userId);
@@ -258,7 +252,7 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
     }
     await trip.save();
     // A brand new member joins the earlier expenses too (a claimed name is already in them)
-    if (!req.body.claimMemberId) await includeMemberInExpenses(TripExpense, trip._id, sid(trip.members.at(-1)._id));
+    if (!former && !req.body.claimMemberId) await includeMemberInExpenses(TripExpense, trip._id, sid(trip.members.at(-1)._id));
     res.json({ trip: { id: sid(trip._id), name: trip.name } });
   });
 
@@ -296,6 +290,12 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
   router.post('/:id/members', validateBody(memberSchema), async (req, res) => {
     const trip = await loadTrip(req);
     if (trip.members.length >= MAX_MEMBERS) throw new AppError(409, 'This trip is full.');
+    const gone = trip.members.find((m) => m.left && !m.formerUserId && m.name.toLowerCase() === req.body.name.toLowerCase());
+    if (gone) {
+      gone.left = false; // a removed friend added again
+      await trip.save();
+      return res.status(201).json(await tripPayload(trip, req.userId));
+    }
     if (nameTaken(trip, req.body.name)) throw new AppError(409, 'Someone with that name is already in this trip.', { name: ['Name already used'] });
     trip.members.push({ name: req.body.name }); // no userId: a friend without an account (yet)
     await trip.save();
@@ -303,23 +303,51 @@ export function createTripsRouter({ Trip, TripExpense, TripSettlement, User }) {
     res.status(201).json(await tripPayload(trip, req.userId));
   });
 
-  router.delete('/:id/members/:memberId', async (req, res) => {
-    const trip = await loadTrip(req);
-    requireOwner(trip, req.userId);
-    const member = isId(req.params.memberId) ? trip.members.id(req.params.memberId) : null;
-    if (!member) throw new AppError(404, 'Member not found.');
-    if (member.userId && sid(member.userId) === sid(trip.ownerId)) throw new AppError(400, 'The owner cannot be removed. Delete the trip instead.');
-
+  /** Takes a member out. With no history they are deleted; otherwise marked as "left". */
+  async function dropMember(trip, member) {
     const { expenses, settlements } = await loadActivity(trip);
     const id = sid(member._id);
     const used =
       expenses.some((e) => sid(e.payerMemberId) === id || e.shares.some((s) => sid(s.memberId) === id)) ||
       settlements.some((s) => sid(s.fromMemberId) === id || sid(s.toMemberId) === id);
-    if (used) throw new AppError(409, `${member.name} already has expenses or payments in this trip, so they can't be removed.`);
-
-    trip.members.pull(member._id);
+    if (used) {
+      member.formerUserId = member.userId;
+      member.userId = undefined; // no more access to this trip
+      member.left = true;
+    } else {
+      trip.members.pull(member._id);
+    }
     await trip.save();
+  }
+
+  router.delete('/:id/members/:memberId', async (req, res) => {
+    const trip = await loadTrip(req);
+    requireOwner(trip, req.userId);
+    const member = isId(req.params.memberId) ? trip.members.id(req.params.memberId) : null;
+    if (!member || member.left) throw new AppError(404, 'Member not found.');
+    if (member.userId && sid(member.userId) === sid(trip.ownerId)) throw new AppError(400, 'The owner cannot be removed. Delete the trip instead.');
+    await dropMember(trip, member);
     res.json(await tripPayload(trip, req.userId));
+  });
+
+  // Leave the trip (it disappears from MY list only). The owner may do this once all is settled.
+  router.post('/:id/leave', async (req, res) => {
+    const trip = await loadTrip(req);
+    if (isOwner(trip, req.userId)) {
+      const { expenses, settlements } = await loadActivity(trip);
+      const { balances } = summarizeTrip({ members: memberList(trip), expenses, settlements });
+      if (balances.some((b) => b.paise !== 0)) throw new AppError(409, 'Settle everything before the owner leaves.');
+      const next = trip.members.find((m) => m.userId && sid(m.userId) !== sid(req.userId));
+      if (!next) {
+        // nobody else has an account: the trip itself can go
+        await Promise.all([TripExpense.deleteMany({ tripId: trip._id }), TripSettlement.deleteMany({ tripId: trip._id })]);
+        await trip.deleteOne();
+        return res.json({ ok: true });
+      }
+      trip.ownerId = next.userId;
+    }
+    await dropMember(trip, memberOf(trip, req.userId));
+    res.json({ ok: true });
   });
 
   // ------------------------------------------------------------------ expenses

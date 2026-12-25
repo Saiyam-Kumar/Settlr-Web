@@ -250,7 +250,7 @@ export default function TripDetail() {
         <div>
           <Link to="/app/trips" className="back-link">← My trips</Link>
           <h1 className="page-title" style={{ overflowWrap: 'anywhere' }}>{trip.name}</h1>
-          <p className="muted">{members.length} {members.length === 1 ? 'person' : 'people'} · {expenses.length} expense{expenses.length === 1 ? '' : 's'}</p>
+          <p className="muted">{members.filter((m) => !m.left).length} {members.filter((m) => !m.left).length === 1 ? 'person' : 'people'} · {expenses.length} expense{expenses.length === 1 ? '' : 's'}</p>
         </div>
         <div className="head-actions">
           {trip.isOwner && <button className="btn-secondary" onClick={() => setDialog('rename')}>✎ Rename</button>}
@@ -384,6 +384,7 @@ export default function TripDetail() {
                       {m.name}
                       {m.isYou && <span className="chip chip-brand">You</span>}
                       {m.isOwner && <span className="chip">Owner</span>}
+                      {m.left && <span className="chip">Left</span>}
                       {!m.linked && <span className="chip chip-amber" title="Added by name. They can claim this name when they join.">No account</span>}
                     </span>
                     <span className="muted small">Paid {formatINR(b?.paid ?? 0)} · share {formatINR(b?.share ?? 0)}</span>
@@ -393,7 +394,7 @@ export default function TripDetail() {
                     <strong className={paise > 0 ? 'pos' : paise < 0 ? 'neg' : 'muted'}>{paise > 0 ? `+${formatINR(paise)}` : paise < 0 ? formatINR(paise) : '₹0.00'}</strong>
                     <span className="muted small">{paise > 0 ? 'gets back' : paise < 0 ? 'owes' : 'settled'}</span>
                     {m.canRemove && (
-                      <button className="link-btn small" onClick={() => setDialog({ type: 'confirm', title: `Remove ${m.name}?`, message: `${m.name} has no expenses or payments yet, so nothing changes for anyone else.`, confirmLabel: 'Remove', action: async () => { await run(`/members/${m.id}`, { method: 'DELETE' }, `${m.name} removed`); setDialog(null); } })}>Remove</button>
+                      <button className="link-btn small" onClick={() => setDialog({ type: 'confirm', title: `Remove ${m.name}?`, message: `${m.name} will lose access to this trip. Any past expenses and balance stay here under their name.`, confirmLabel: 'Remove', action: async () => { await run(`/members/${m.id}`, { method: 'DELETE' }, `${m.name} removed`); setDialog(null); } })}>Remove</button>
                     )}
                   </div>
                 </div>
@@ -425,6 +426,14 @@ export default function TripDetail() {
             )}
           </section>
 
+          {(!trip.isOwner || trip.settled) && (
+            <button
+              className="btn-secondary"
+              onClick={() => setDialog({ type: 'confirm', title: trip.settled ? 'Delete from your trips?' : `Leave “${trip.name}”?`, message: trip.settled ? 'It disappears from your list only. Others keep their history.' : 'You still have an unsettled trip. You will lose access, and balances stay for the others.', confirmLabel: trip.settled ? 'Delete for me' : 'Leave trip', action: async () => { await api(`/trips/${trip.id}/leave`, { method: 'POST' }); toast('Removed from your trips', { kind: 'success' }); navigate('/app/trips'); } })}
+            >
+              {trip.settled ? 'Delete from my trips' : 'Leave trip'}
+            </button>
+          )}
           {trip.isOwner && (
             <button
               className="btn-danger"
@@ -439,7 +448,7 @@ export default function TripDetail() {
       {dialog?.type === 'expense' && (
         <Modal wide title={dialog.expense ? 'Edit expense' : 'Add expense'} onClose={() => setDialog(null)}>
           <TripExpenseForm
-            members={members}
+            members={members.filter((m) => !m.left || dialog.expense?.payerMemberId === m.id || dialog.expense?.shares.some((x) => x.memberId === m.id))}
             meId={trip.me}
             initial={dialog.expense}
             submitLabel={dialog.expense ? 'Save changes' : 'Save expense'}

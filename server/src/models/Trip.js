@@ -17,6 +17,8 @@ import mongoose from 'mongoose';
 const memberSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 60 },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  left: { type: Boolean, default: false }, // left or was removed; kept so old expenses still add up
+  formerUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // lets the same account come back
 });
 
 const tripSchema = new mongoose.Schema(
