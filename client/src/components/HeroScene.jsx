@@ -101,10 +101,10 @@ export default function HeroScene() {
         {/* Split chip */}
         <div className="layer glass l-split" style={{ '--z': '95px', '--d': '-4s' }}>
           <div className="avatars">
-            <span style={{ background: '#6366f1' }}>A</span>
-            <span style={{ background: '#ec4899' }}>D</span>
+            <span style={{ background: '#6366f1' }}>S</span>
+            <span style={{ background: '#ec4899' }}>S</span>
             <span style={{ background: '#10b981' }}>K</span>
-            <span style={{ background: '#f59e0b' }}>M</span>
+            <span style={{ background: '#f59e0b' }}>A</span>
           </div>
           <div className="mini-title" style={{ marginBottom: 2 }}>SPLIT 4 WAYS</div>
           <div className="mini-amt">₹750.00 each</div>

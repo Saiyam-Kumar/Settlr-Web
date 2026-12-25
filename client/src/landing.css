@@ -260,3 +260,18 @@
   .l-actions { gap: 6px; }
   .l-actions .btn-link { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 }
+
+/* ---------- Hero scene layout: every floating card gets its own space ---------- */
+.l-list .row { display: flex; align-items: center; min-width: 0; }
+.l-card { width: min(260px, 47%); left: 0; --z: 50px !important; }
+.l-list { top: 32%; width: min(270px, 49%); --z: 70px !important; }
+.l-chart { left: 0; bottom: 3%; width: min(240px, 45%); --z: 40px !important; }
+.l-split { right: 0; bottom: 1%; width: min(220px, 43%); --z: 60px !important; }
+.l-badge3d { --z: 90px !important; white-space: nowrap; }
+.c3 { top: 21%; right: 6%; bottom: auto; }
+.wallet { padding: 20px 18px; }
+@media (max-width: 560px) {
+  .l-card { width: 240px; }
+  .l-list { top: 50%; width: 260px; }
+  .l-split, .l-badge3d { display: none; }
+}
