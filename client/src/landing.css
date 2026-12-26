@@ -295,12 +295,28 @@
   .l-icon { width: 38px; height: 38px; font-size: 17px; transform: none; }
 }
 
-/* ---------- About page ---------- */
-.about { max-width: 720px; margin: 0 auto; padding: 24px 18px 48px; display: grid; gap: 16px; }
-.about-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.about-title { font-size: clamp(28px, 6vw, 46px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; }
-.about-card { padding: 22px; }
-.about-card h2 { font-size: 17px; margin: 0 0 8px; }
-.about-card p, .about-sign { color: var(--muted); font-size: 14.5px; line-height: 1.8; margin: 0; }
-.about-sign { display: grid; gap: 4px; margin: 12px 0; }
-.about-sign b { color: var(--ink); font-size: 18px; margin-top: 12px; }
+/* ---------- About page: a story you scroll through ---------- */
+.about { max-width: 860px; margin: 0 auto; padding: 24px 22px 64px; }
+.about-top { display: flex; justify-content: space-between; align-items: center; }
+.about-hero { text-align: center; padding: 72px 0 56px; }
+.about-title { font-size: clamp(30px, 6vw, 60px); line-height: 1.1; letter-spacing: -0.03em; margin: 10px 0 16px; }
+.about-intro { color: var(--muted); font-size: 17px; margin: 0; }
+.story-long { list-style: none; margin: 0 0 0 8px; padding: 0; border-left: 2px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+.story-long li { position: relative; padding: 0 0 64px 44px; }
+.story-long li::before { content: ""; position: absolute; left: -9px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 7px color-mix(in srgb, var(--primary) 18%, transparent); }
+.story-long small { color: var(--primary); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 11.5px; }
+.story-long h2 { font-size: clamp(22px, 3.4vw, 32px); letter-spacing: -0.02em; margin: 8px 0 12px; }
+.story-long p { color: var(--muted); font-size: 17px; line-height: 1.9; margin: 0; max-width: 62ch; }
+.story-short { display: none; }
+.about-sign { display: grid; gap: 4px; text-align: center; color: var(--muted); font-size: 17px; line-height: 1.8; margin: 8px 0 28px; }
+.about-sign b { color: var(--ink); font-size: 24px; margin-top: 16px; }
+.about > .l-btn-lg { display: flex; justify-content: center; width: fit-content; margin: 0 auto; }
+@media (max-width: 600px) {
+  .about { padding: 16px 16px 32px; }
+  .about-hero { padding: 24px 0 18px; }
+  .about-intro, .story-long { display: none; }
+  .story-short { display: grid; gap: 12px; padding: 20px; }
+  .story-short p { color: var(--muted); font-size: 14px; line-height: 1.75; margin: 0; }
+  .about-sign { font-size: 13.5px; margin: 18px 0; }
+  .about-sign b { font-size: 18px; margin-top: 8px; }
+}
