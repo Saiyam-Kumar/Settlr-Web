@@ -35,10 +35,10 @@ export default function About() {
         <div className="l-eyebrow">About Settlr</div>
         <h1 className="about-title">It started with an <span className="grad-text">empty wallet.</span></h1>
         {CHAPTERS.map(([title, text]) => (
-          <section className="card about-card" key={title}>
+          <article className="card about-card" key={title}>
             <h2>{title}</h2>
             <p>{text}</p>
-          </section>
+          </article>
         ))}
         <p className="about-sign">
           I hope Settlr helps you know where your money goes, and keeps the maths out of your friendships.

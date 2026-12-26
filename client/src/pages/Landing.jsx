@@ -274,13 +274,9 @@ export default function Landing() {
         </section>
       </main>
 
-      {/* Phones only: the menu and footer are hidden there */}
-      <Link className="l-about-phone" to="/about">About Settlr</Link>
-
       <footer className="l-footer">
         <div className="l-container l-footer-inner">
           <span><b>Settlr</b> · Manage money, together.</span>
-          <Link to="/about">About Settlr</Link>
           <span>© 2026 Settlr. All rights reserved.</span>
         </div>
       </footer>
