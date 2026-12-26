@@ -103,6 +103,7 @@ export default function Landing() {
             <a href="#splitter">Try the splitter</a>
             <a href="#investing">Investing</a>
             <a href="#security">Security</a>
+            <Link to="/about">About</Link>
           </nav>
           <div className="l-actions">
             <button className="l-theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Switch theme">
@@ -273,9 +274,13 @@ export default function Landing() {
         </section>
       </main>
 
+      {/* Phones only: the menu and footer are hidden there */}
+      <Link className="l-about-phone" to="/about">About Settlr</Link>
+
       <footer className="l-footer">
         <div className="l-container l-footer-inner">
           <span><b>Settlr</b> · Manage money, together.</span>
+          <Link to="/about">About Settlr</Link>
           <span>© 2026 Settlr. All rights reserved.</span>
         </div>
       </footer>

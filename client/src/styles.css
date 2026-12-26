@@ -408,3 +408,6 @@ select:disabled, input:disabled { opacity: 0.5; }
   .modal-backdrop { z-index: 50; }
   .toast-host { left: 12px; right: 12px; bottom: 76px; }
 }
+
+/* "About" sits in the phone "More" sheet only */
+@media (min-width: 861px) { .sidebar .about-link { display: none; } }

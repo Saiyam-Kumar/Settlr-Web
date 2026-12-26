@@ -28,6 +28,7 @@ const NAV = [
   { to: '/app/investments', label: 'Investments', icon: '↗' },
   { to: '/app/analytics', label: 'Analytics', icon: '◔' },
   { to: '/app/settings', label: 'Settings', icon: '⚙' },
+  { to: '/about', label: 'About', icon: 'ⓘ', phoneOnly: true },
 ];
 
 // Phones: these four get their own bottom tab; everything else sits under "More"
@@ -72,7 +73,7 @@ export default function AppLayout() {
         <div className="sidebar-section">MENU</div>
         <nav>
           {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className="nav-item">
+            <NavLink key={item.to} to={item.to} end={item.end} className={`nav-item ${item.phoneOnly ? 'about-link' : ''}`}>
               <span className="nav-icon">{item.icon}</span>
               {item.label}
               {item.soon && <span className="nav-soon">SOON</span>}

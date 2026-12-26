@@ -22,6 +22,7 @@
  */
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext.jsx';
+import About from './pages/About.jsx';
 import AppLayout from './layout/AppLayout.jsx';
 import Analytics from './pages/Analytics.jsx';
 import Budgets from './pages/Budgets.jsx';
@@ -58,6 +59,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+<Route path="/about" element={<About />} />
 <Route path="/privacy" element={<Privacy />} />
 <Route path="/terms" element={<Terms />} />
 
