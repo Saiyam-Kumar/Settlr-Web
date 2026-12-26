@@ -77,7 +77,7 @@ export default function HeroScene() {
           <div className="mini-row">
             <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
               <span className="dot" style={{ background: '#8b5cf622', color: '#8b5cf6' }}>🏨</span>
-              <div><b>Hotel, 2 nights</b><small>Paid by Sam</small></div>
+              <div><b>Hotel, 2 nights</b><small>Paid by Krish</small></div>
             </div>
             <span className="mini-amt">₹12,000</span>
           </div>
